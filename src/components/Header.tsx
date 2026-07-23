@@ -45,16 +45,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAdminModal }) => {
           </div>
 
           <div className="flex items-center gap-3 ms-auto">
-            {/* Language Switcher Button */}
-            <button
-              onClick={toggleLang}
-              className="inline-flex items-center gap-1.5 bg-amber-800/80 hover:bg-amber-700 text-white font-bold px-2.5 py-0.5 rounded-full text-xs transition-colors cursor-pointer border border-amber-600/50"
-              title="Switch Language / تغيير اللغة"
-            >
-              <Globe className="w-3.5 h-3.5 text-amber-300" />
-              <span>{t.header.langToggle}</span>
-            </button>
-
             <a
               href={`tel:${PHONE_NUMBER}`}
               className="inline-flex items-center gap-1.5 text-white font-bold bg-amber-600/90 hover:bg-amber-500 px-2.5 py-0.5 rounded-full transition-colors text-xs dir-ltr"

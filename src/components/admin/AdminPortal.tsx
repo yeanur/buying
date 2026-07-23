@@ -305,7 +305,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                   <Lock className="w-7 h-7" />
                 </div>
                 <h3 className="text-xl font-extrabold text-slate-900">Admin Login</h3>
-                <p className="text-xs text-slate-500 mt-1">Enter your Mother Panel or Client Admin credentials</p>
+                <p className="text-xs text-slate-500 mt-1">Enter your admin credentials to access control panel</p>
               </div>
 
               {loginError && (
@@ -322,7 +322,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="e.g. mother@admin.com or client@kaysarmart.com"
+                    placeholder="client@kaysarmart.com"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                   />
                 </div>
@@ -378,7 +378,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                 >
                   <div className="flex items-center justify-between">
                     <p className="font-bold text-slate-900 group-hover:text-amber-900 flex items-center gap-1">
-                      <span>👤 Client Admin Panel</span>
+                      <span>👤 Admin Panel Credentials</span>
                     </p>
                     <span className="text-[10px] bg-amber-600 text-white font-bold px-2 py-0.5 rounded-md group-hover:bg-amber-700">Login ➔</span>
                   </div>

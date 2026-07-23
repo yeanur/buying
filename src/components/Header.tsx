@@ -45,20 +45,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAdminModal }) => {
           </div>
 
           <div className="flex items-center gap-3 ms-auto">
-            {/* Admin Login Button Trigger */}
-            <button
-              onClick={onOpenAdminModal}
-              className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
-                currentUser
-                  ? 'bg-emerald-600 text-white hover:bg-emerald-500'
-                  : 'bg-amber-800/80 hover:bg-amber-700 text-amber-200 border border-amber-600/50'
-              }`}
-              title="Admin & Mother Panel Portal"
-            >
-              <Lock className="w-3 h-3 text-amber-300" />
-              <span>{currentUser ? (currentUser.role === 'mother' ? 'Mother Panel' : 'Admin Panel') : (lang === 'ar' ? 'لوحة التحكم / Admin' : 'Admin Login')}</span>
-            </button>
-
             {/* Language Switcher Button */}
             <button
               onClick={toggleLang}
@@ -180,17 +166,6 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAdminModal }) => {
           </div>
 
           <div className="pt-3 border-t border-slate-100 flex flex-col gap-2.5">
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                if (onOpenAdminModal) onOpenAdminModal();
-              }}
-              className="w-full py-2.5 rounded-xl font-bold bg-amber-100 text-amber-900 text-center flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <Lock className="w-4 h-4 text-amber-700" />
-              <span>{currentUser ? 'Open Admin Panel' : 'Admin Login / لوحة التحكم'}</span>
-            </button>
-
             <a
               href={`tel:${PHONE_NUMBER}`}
               className="w-full py-3 rounded-xl font-extrabold bg-amber-600 text-white text-center flex items-center justify-center gap-2 shadow-md dir-ltr"

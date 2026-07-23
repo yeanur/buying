@@ -146,14 +146,6 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdminModal }) => {
               {siteSettings.developerCredit || 'Develop by Yeanur'}
             </span>
 
-            <button
-              onClick={onOpenAdminModal}
-              className="text-amber-400 hover:text-white font-bold flex items-center gap-1 bg-amber-900/60 hover:bg-amber-800 px-2.5 py-1 rounded-md border border-amber-700/50 cursor-pointer transition-colors"
-            >
-              <Lock className="w-3 h-3" />
-              <span>{currentUser ? 'Admin Panel' : 'Mother & Admin Portal'}</span>
-            </button>
-
             <span className="hidden sm:inline">•</span>
             <span>{t.footer.guarantee}</span>
           </div>

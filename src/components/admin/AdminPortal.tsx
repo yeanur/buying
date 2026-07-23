@@ -356,34 +356,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                 </button>
               </form>
 
-              {/* Demo Credentials Helper Box with 1-click login */}
-              <div className="mt-6 p-3.5 bg-amber-50/80 border border-amber-200/80 rounded-xl text-xs space-y-2.5 text-slate-700">
+              {/* Admin Login Credentials Box */}
+              <div className="mt-6 p-3.5 bg-amber-50/80 border border-amber-200/80 rounded-xl text-xs space-y-2 text-slate-700">
                 <p className="font-bold text-amber-900 border-b border-amber-200 pb-1 flex items-center justify-between">
                   <span className="flex items-center gap-1">
                     <Sparkles className="w-3.5 h-3.5 text-amber-600" />
-                    <span>Quick Login Credentials:</span>
+                    <span>Admin Quick Login:</span>
                   </span>
                   <span className="text-[10px] text-amber-700 bg-amber-100 px-1.5 py-0.5 rounded font-medium">Click to Auto-Fill & Login</span>
                 </p>
-                
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail('mother@admin.com');
-                    setPassword('supermother123');
-                    setLoginError('');
-                    login('mother@admin.com', 'supermother123');
-                  }}
-                  className="w-full text-start bg-white hover:bg-amber-100/60 p-2.5 rounded-lg border border-amber-300 transition-all cursor-pointer group shadow-2xs"
-                >
-                  <div className="flex items-center justify-between">
-                    <p className="font-bold text-slate-900 group-hover:text-amber-900 flex items-center gap-1">
-                      <span>👑 Mother Panel (Super Admin)</span>
-                    </p>
-                    <span className="text-[10px] bg-amber-600 text-white font-bold px-2 py-0.5 rounded-md group-hover:bg-amber-700">Login ➔</span>
-                  </div>
-                  <p className="font-mono text-[11px] text-slate-600 mt-1">Email: <span className="font-bold text-slate-900">mother@admin.com</span> | Pass: <span className="font-bold text-slate-900">supermother123</span></p>
-                </button>
 
                 <button
                   type="button"
@@ -393,13 +374,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                     setLoginError('');
                     login('client@kaysarmart.com', 'client123');
                   }}
-                  className="w-full text-start bg-white hover:bg-blue-50 p-2.5 rounded-lg border border-blue-200 transition-all cursor-pointer group shadow-2xs"
+                  className="w-full text-start bg-white hover:bg-amber-100/60 p-2.5 rounded-lg border border-amber-300 transition-all cursor-pointer group shadow-2xs"
                 >
                   <div className="flex items-center justify-between">
-                    <p className="font-bold text-slate-900 group-hover:text-blue-900 flex items-center gap-1">
+                    <p className="font-bold text-slate-900 group-hover:text-amber-900 flex items-center gap-1">
                       <span>👤 Client Admin Panel</span>
                     </p>
-                    <span className="text-[10px] bg-blue-600 text-white font-bold px-2 py-0.5 rounded-md group-hover:bg-blue-700">Login ➔</span>
+                    <span className="text-[10px] bg-amber-600 text-white font-bold px-2 py-0.5 rounded-md group-hover:bg-amber-700">Login ➔</span>
                   </div>
                   <p className="font-mono text-[11px] text-slate-600 mt-1">Email: <span className="font-bold text-slate-900">client@kaysarmart.com</span> | Pass: <span className="font-bold text-slate-900">client123</span></p>
                 </button>

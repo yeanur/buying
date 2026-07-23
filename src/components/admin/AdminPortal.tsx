@@ -1,0 +1,1166 @@
+import React, { useState } from 'react';
+import {
+  Lock,
+  LogOut,
+  ShieldCheck,
+  UserCheck,
+  Settings,
+  Image,
+  Layers,
+  HelpCircle,
+  MessageSquare,
+  Users,
+  Plus,
+  Trash2,
+  Edit2,
+  Save,
+  X,
+  Phone,
+  RotateCcw,
+  Sparkles,
+  ExternalLink,
+  Eye,
+  EyeOff
+} from 'lucide-react';
+import { useData } from '../../context/DataContext';
+import { InstagramPost, ServiceCategory, FAQItem, Testimonial, ClientAccount } from '../../types';
+
+interface AdminPortalProps {
+  isOpen: boolean;
+  onClose: () => void;
+}
+
+export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => {
+  const {
+    currentUser,
+    login,
+    logout,
+    siteSettings,
+    updateSiteSettings,
+    instagramPosts,
+    addInstagramPost,
+    updateInstagramPost,
+    deleteInstagramPost,
+    services,
+    addService,
+    updateService,
+    deleteService,
+    faqs,
+    addFAQ,
+    updateFAQ,
+    deleteFAQ,
+    testimonials,
+    addTestimonial,
+    updateTestimonial,
+    deleteTestimonial,
+    clients,
+    addClient,
+    updateClient,
+    deleteClient,
+    resetToDefaults
+  } = useData();
+
+  // Login form state
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [loginError, setLoginError] = useState('');
+
+  // Active Admin Tab
+  const [activeTab, setActiveTab] = useState<'settings' | 'instagram' | 'services' | 'faqs' | 'testimonials' | 'clients'>('settings');
+
+  // Site Settings Form
+  const [settingsForm, setSettingsForm] = useState(siteSettings);
+  const [settingsSaved, setSettingsSaved] = useState(false);
+
+  // Instagram Form State
+  const [editingPost, setEditingPost] = useState<InstagramPost | null>(null);
+  const [newPost, setNewPost] = useState<Omit<InstagramPost, 'id'>>({
+    title: '',
+    imageUrl: '',
+    likes: '100',
+    comments: '12'
+  });
+  const [showAddPost, setShowAddPost] = useState(false);
+
+  // Services / Category Form State
+  const [showAddService, setShowAddService] = useState(false);
+  const [editingService, setEditingService] = useState<ServiceCategory | null>(null);
+  const [serviceForm, setServiceForm] = useState({
+    id: '',
+    title: '',
+    icon: 'Utensils',
+    shortDesc: '',
+    detailedDesc: '',
+    imageUrl: '',
+    featuresText: ''
+  });
+
+  // Testimonials Form State
+  const [showAddTestimonial, setShowAddTestimonial] = useState(false);
+  const [editingTestimonial, setEditingTestimonial] = useState<Testimonial | null>(null);
+  const [testimonialForm, setTestimonialForm] = useState({
+    id: '',
+    name: '',
+    comment: '',
+    avatarUrl: '',
+    district: ''
+  });
+
+  // FAQ Form
+  const [newFaq, setNewFaq] = useState<FAQItem>({ question: '', answer: '' });
+  const [editingFaqIndex, setEditingFaqIndex] = useState<number | null>(null);
+  const [editingFaq, setEditingFaq] = useState<FAQItem>({ question: '', answer: '' });
+  const [showAddFaq, setShowAddFaq] = useState(false);
+
+  // Client Account Form (Mother Panel)
+  const [newClient, setNewClient] = useState({ clientName: '', email: '', password: '', phone: '', status: 'active' as const });
+  const [showAddClient, setShowAddClient] = useState(false);
+
+  if (!isOpen) return null;
+
+  const handleLoginSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoginError('');
+    const result = login(email, password);
+    if (!result.success) {
+      setLoginError(result.message);
+    } else {
+      setEmail('');
+      setPassword('');
+    }
+  };
+
+  const handleSaveSettings = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateSiteSettings(settingsForm);
+    setSettingsSaved(true);
+    setTimeout(() => setSettingsSaved(false), 3000);
+  };
+
+  const handleCreatePost = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPost.title || !newPost.imageUrl) return;
+    addInstagramPost(newPost);
+    setNewPost({ title: '', imageUrl: '', likes: '150', comments: '15' });
+    setShowAddPost(false);
+  };
+
+  const handleUpdatePost = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPost) return;
+    updateInstagramPost(editingPost);
+    setEditingPost(null);
+  };
+
+  const handleCreateFAQ = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newFaq.question || !newFaq.answer) return;
+    addFAQ(newFaq);
+    setNewFaq({ question: '', answer: '' });
+    setShowAddFaq(false);
+  };
+
+  const handleUpdateFAQ = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (editingFaqIndex === null) return;
+    updateFAQ(editingFaqIndex, editingFaq);
+    setEditingFaqIndex(null);
+  };
+
+  const handleCreateClient = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newClient.clientName || !newClient.email || !newClient.password) return;
+    addClient(newClient);
+    setNewClient({ clientName: '', email: '', password: '', phone: '', status: 'active' });
+    setShowAddClient(false);
+  };
+
+  const handleSaveService = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!serviceForm.title || !serviceForm.imageUrl) return;
+
+    const featuresArray = serviceForm.featuresText
+      ? serviceForm.featuresText.split(',').map((f) => f.trim()).filter(Boolean)
+      : ['شراء فوري', 'دفع كاش', 'نقل مجاني'];
+
+    const newService: ServiceCategory = {
+      id: serviceForm.id || `srv-${Date.now()}`,
+      title: serviceForm.title,
+      iconName: serviceForm.icon || 'Utensils',
+      icon: serviceForm.icon || 'Utensils',
+      shortDesc: serviceForm.shortDesc || serviceForm.title,
+      fullDesc: serviceForm.detailedDesc || serviceForm.shortDesc || serviceForm.title,
+      detailedDesc: serviceForm.detailedDesc || serviceForm.title,
+      imageUrl: serviceForm.imageUrl,
+      features: featuresArray,
+      itemsList: ['شراء فوري مع التثمين العادل', 'معاينة وفك مجاني', 'دفع كاش فوري']
+    };
+
+    if (editingService) {
+      updateService(newService);
+      setEditingService(null);
+    } else {
+      addService(newService);
+      setShowAddService(false);
+    }
+
+    setServiceForm({
+      id: '',
+      title: '',
+      icon: 'Utensils',
+      shortDesc: '',
+      detailedDesc: '',
+      imageUrl: '',
+      featuresText: ''
+    });
+  };
+
+  const handleSaveTestimonial = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!testimonialForm.name || !testimonialForm.comment) return;
+
+    const newT: Testimonial = {
+      id: testimonialForm.id || `testi-${Date.now()}`,
+      name: testimonialForm.name,
+      rating: 5,
+      comment: testimonialForm.comment,
+      avatarUrl: testimonialForm.avatarUrl || 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80',
+      district: testimonialForm.district || 'المدينة المنورة'
+    };
+
+    if (editingTestimonial) {
+      updateTestimonial(newT);
+      setEditingTestimonial(null);
+    } else {
+      addTestimonial(newT);
+      setShowAddTestimonial(false);
+    }
+
+    setTestimonialForm({ id: '', name: '', comment: '', avatarUrl: '', district: '' });
+  };
+
+  const isMother = currentUser?.role === 'mother';
+
+  return (
+    <div className="fixed inset-0 z-50 bg-slate-900/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+      <div className="bg-white w-full max-w-5xl rounded-2xl shadow-2xl overflow-hidden border border-slate-200 flex flex-col max-h-[92vh]">
+        
+        {/* Top Header Bar */}
+        <div className="bg-slate-900 text-white p-4 sm:p-5 flex items-center justify-between border-b border-slate-800">
+          <div className="flex items-center gap-3">
+            <div className={`p-2.5 rounded-xl ${isMother ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30' : 'bg-blue-500/20 text-blue-400 border border-blue-500/30'}`}>
+              {isMother ? <ShieldCheck className="w-6 h-6" /> : <UserCheck className="w-6 h-6" />}
+            </div>
+            <div>
+              <h2 className="text-lg sm:text-xl font-bold flex items-center gap-2">
+                {currentUser ? (
+                  <>
+                    <span>{isMother ? 'Mother Panel (Super Admin)' : `Admin Panel: ${currentUser.name}`}</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full font-bold ${isMother ? 'bg-amber-500 text-slate-950' : 'bg-blue-500 text-white'}`}>
+                      {isMother ? 'Full Root Access' : 'Client Admin'}
+                    </span>
+                  </>
+                ) : (
+                  <span>Management Access Portal</span>
+                )}
+              </h2>
+              <p className="text-xs text-slate-400">
+                {currentUser ? 'Live content management & site editing panel' : 'Log in to manage site content, posts, numbers & accounts'}
+              </p>
+            </div>
+          </div>
+
+          <button
+            onClick={onClose}
+            className="p-2 rounded-xl bg-slate-800 text-slate-400 hover:text-white hover:bg-slate-700 transition-colors cursor-pointer"
+            title="Close"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* NOT LOGGED IN STATE: LOGIN FORM */}
+        {!currentUser ? (
+          <div className="p-6 sm:p-10 flex-1 overflow-y-auto flex flex-col items-center justify-center">
+            
+            <div className="w-full max-w-md bg-slate-50 border border-slate-200/90 rounded-2xl p-6 sm:p-8 shadow-sm">
+              <div className="text-center mb-6">
+                <div className="w-14 h-14 bg-amber-100 text-amber-700 rounded-2xl flex items-center justify-center mx-auto mb-3 shadow-inner">
+                  <Lock className="w-7 h-7" />
+                </div>
+                <h3 className="text-xl font-extrabold text-slate-900">Admin Login</h3>
+                <p className="text-xs text-slate-500 mt-1">Enter your Mother Panel or Client Admin credentials</p>
+              </div>
+
+              {loginError && (
+                <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-xs font-semibold text-center">
+                  {loginError}
+                </div>
+              )}
+
+              <form onSubmit={handleLoginSubmit} className="space-y-4">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Email Address</label>
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="e.g. mother@admin.com or client@kaysarmart.com"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Password</label>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Enter password"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500 pr-10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-extrabold rounded-xl text-sm shadow-md transition-all cursor-pointer"
+                >
+                  Log In To Dashboard
+                </button>
+              </form>
+
+              {/* Demo Credentials Helper Box */}
+              <div className="mt-6 p-3.5 bg-amber-50/80 border border-amber-200/80 rounded-xl text-xs space-y-2 text-slate-700">
+                <p className="font-bold text-amber-900 border-b border-amber-200 pb-1 flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Available Login Credentials:</span>
+                </p>
+                
+                <div className="bg-white p-2 rounded-lg border border-amber-200">
+                  <p className="font-bold text-slate-900">👑 Mother Panel (Super Admin):</p>
+                  <p className="font-mono text-[11px] text-slate-600">Email: <span className="font-bold text-slate-900">mother@admin.com</span></p>
+                  <p className="font-mono text-[11px] text-slate-600">Password: <span className="font-bold text-slate-900">supermother123</span></p>
+                </div>
+
+                <div className="bg-white p-2 rounded-lg border border-amber-200">
+                  <p className="font-bold text-slate-900">👤 Client Admin Panel:</p>
+                  <p className="font-mono text-[11px] text-slate-600">Email: <span className="font-bold text-slate-900">client@kaysarmart.com</span></p>
+                  <p className="font-mono text-[11px] text-slate-600">Password: <span className="font-bold text-slate-900">client123</span></p>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+        ) : (
+          /* LOGGED IN DASHBOARD STATE */
+          <div className="flex-1 flex flex-col md:flex-row overflow-hidden">
+            
+            {/* Sidebar Nav Tabs */}
+            <div className="w-full md:w-64 bg-slate-100 border-b md:border-b-0 md:border-r border-slate-200 p-3 sm:p-4 flex md:flex-col justify-between overflow-x-auto shrink-0 gap-2">
+              <div className="flex md:flex-col gap-1 w-full">
+                
+                <button
+                  onClick={() => setActiveTab('settings')}
+                  className={`w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 transition-all text-start cursor-pointer ${
+                    activeTab === 'settings' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  <Settings className="w-4 h-4 shrink-0" />
+                  <span>Site Info & Contacts</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveTab('instagram')}
+                  className={`w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 transition-all text-start cursor-pointer ${
+                    activeTab === 'instagram' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  <Image className="w-4 h-4 shrink-0" />
+                  <span>Instagram Posts ({instagramPosts.length})</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveTab('services')}
+                  className={`w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 transition-all text-start cursor-pointer ${
+                    activeTab === 'services' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  <Layers className="w-4 h-4 shrink-0" />
+                  <span>Services ({services.length})</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveTab('faqs')}
+                  className={`w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 transition-all text-start cursor-pointer ${
+                    activeTab === 'faqs' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  <HelpCircle className="w-4 h-4 shrink-0" />
+                  <span>FAQs ({faqs.length})</span>
+                </button>
+
+                <button
+                  onClick={() => setActiveTab('testimonials')}
+                  className={`w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 transition-all text-start cursor-pointer ${
+                    activeTab === 'testimonials' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  <MessageSquare className="w-4 h-4 shrink-0" />
+                  <span>Testimonials ({testimonials.length})</span>
+                </button>
+
+                {/* Mother Panel Only Tab: Client Accounts */}
+                {isMother && (
+                  <button
+                    onClick={() => setActiveTab('clients')}
+                    className={`w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 transition-all text-start cursor-pointer ${
+                      activeTab === 'clients' ? 'bg-purple-700 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-200'
+                    }`}
+                  >
+                    <Users className="w-4 h-4 shrink-0 text-amber-300" />
+                    <span>Client Accounts ({clients.length})</span>
+                  </button>
+                )}
+
+              </div>
+
+              {/* Bottom Admin Actions */}
+              <div className="pt-2 md:border-t md:border-slate-200 flex flex-col gap-2 w-full mt-auto">
+                {isMother && (
+                  <button
+                    onClick={() => {
+                      if (confirm('Are you sure you want to reset all site data to default?')) {
+                        resetToDefaults();
+                        setSettingsForm(siteSettings);
+                      }
+                    }}
+                    className="w-full py-2 px-3 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Reset All Data</span>
+                  </button>
+                )}
+
+                <button
+                  onClick={logout}
+                  className="w-full py-2 px-3 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Log Out</span>
+                </button>
+              </div>
+
+            </div>
+
+            {/* Content Area */}
+            <div className="flex-1 p-4 sm:p-6 overflow-y-auto bg-white">
+              
+              {/* TAB 1: SITE SETTINGS */}
+              {activeTab === 'settings' && (
+                <div>
+                  <div className="flex items-center justify-between mb-6 pb-3 border-b border-slate-100">
+                    <div>
+                      <h3 className="text-lg font-bold text-slate-900">Site Contact & Global Info</h3>
+                      <p className="text-xs text-slate-500">Edit company details, phone numbers, WhatsApp, and developer credit</p>
+                    </div>
+                    {settingsSaved && (
+                      <span className="text-xs font-bold bg-green-100 text-green-800 px-3 py-1 rounded-full animate-bounce">
+                        ✓ Saved Live!
+                      </span>
+                    )}
+                  </div>
+
+                  <form onSubmit={handleSaveSettings} className="space-y-5 max-w-2xl">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Company / Brand Name</label>
+                        <input
+                          type="text"
+                          value={settingsForm.companyName}
+                          onChange={(e) => setSettingsForm({ ...settingsForm, companyName: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-500"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Phone Number (Display)</label>
+                        <input
+                          type="text"
+                          value={settingsForm.phoneNumber}
+                          onChange={(e) => setSettingsForm({ ...settingsForm, phoneNumber: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-500"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">WhatsApp Direct Link</label>
+                        <input
+                          type="text"
+                          value={settingsForm.whatsappUrl}
+                          onChange={(e) => setSettingsForm({ ...settingsForm, whatsappUrl: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-500"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Instagram Account Username</label>
+                        <input
+                          type="text"
+                          value={settingsForm.instagramHandle}
+                          onChange={(e) => setSettingsForm({ ...settingsForm, instagramHandle: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-500"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Mother Panel Exclusive Field: Developer Credit */}
+                    {isMother && (
+                      <div className="p-4 bg-amber-50/70 border border-amber-200 rounded-xl space-y-2">
+                        <label className="block text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
+                          <ShieldCheck className="w-4 h-4 text-amber-600" />
+                          <span>Footer Developer Credit (Mother Panel Only)</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={settingsForm.developerCredit}
+                          onChange={(e) => setSettingsForm({ ...settingsForm, developerCredit: e.target.value })}
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 text-sm font-bold text-amber-900 bg-white focus:outline-none focus:border-amber-600"
+                        />
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      className="px-6 py-3 bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm rounded-xl shadow-md flex items-center gap-2 cursor-pointer"
+                    >
+                      <Save className="w-4 h-4" />
+                      <span>Save & Apply To Live Website</span>
+                    </button>
+                  </form>
+                </div>
+              )}
+
+              {/* TAB 2: INSTAGRAM POSTS */}
+              {activeTab === 'instagram' && (
+                <div>
+                  <div className="flex items-center justify-between mb-6 pb-3 border-b border-slate-100">
+                    <div>
+                      <h3 className="text-lg font-bold text-slate-900">Instagram Feed & Gallery Posts</h3>
+                      <p className="text-xs text-slate-500">Manage photos and captions displayed in the Instagram preview section</p>
+                    </div>
+                    <button
+                      onClick={() => setShowAddPost(true)}
+                      className="px-4 py-2 bg-amber-600 text-white text-xs font-extrabold rounded-xl flex items-center gap-1.5 shadow-sm hover:bg-amber-700 cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Add New Post</span>
+                    </button>
+                  </div>
+
+                  {/* Add Post Form */}
+                  {showAddPost && (
+                    <form onSubmit={handleCreatePost} className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-2xl space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-bold text-amber-950">New Instagram Post</h4>
+                        <button type="button" onClick={() => setShowAddPost(false)} className="text-slate-400 hover:text-slate-600">
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Post Caption / Title</label>
+                          <input
+                            type="text"
+                            required
+                            value={newPost.title}
+                            onChange={(e) => setNewPost({ ...newPost, title: e.target.value })}
+                            placeholder="e.g. شراء مطابخ مستعملة بالمدينة"
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Photo Image URL</label>
+                          <input
+                            type="url"
+                            required
+                            value={newPost.imageUrl}
+                            onChange={(e) => setNewPost({ ...newPost, imageUrl: e.target.value })}
+                            placeholder="https://images.unsplash.com/..."
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex justify-end gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setShowAddPost(false)}
+                          className="px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200 rounded-lg"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          className="px-4 py-1.5 bg-amber-600 text-white text-xs font-bold rounded-lg shadow"
+                        >
+                          Publish Post
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  {/* Posts Grid List */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                    {instagramPosts.map((post) => (
+                      <div key={post.id} className="border border-slate-200 rounded-xl overflow-hidden bg-white shadow-sm flex flex-col justify-between">
+                        <div>
+                          <div className="h-40 bg-slate-100 relative">
+                            <img src={post.imageUrl} alt={post.title} className="w-full h-full object-cover" />
+                          </div>
+                          <div className="p-3">
+                            <p className="text-xs font-bold text-slate-900 line-clamp-2">{post.title}</p>
+                          </div>
+                        </div>
+
+                        <div className="p-3 border-t border-slate-100 flex items-center justify-between bg-slate-50">
+                          <span className="text-[11px] font-bold text-slate-500">Likes: {post.likes}</span>
+                          <button
+                            onClick={() => {
+                              if (confirm('Delete this Instagram post?')) {
+                                deleteInstagramPost(post.id);
+                              }
+                            }}
+                            className="p-1.5 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 cursor-pointer"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 3: SERVICES */}
+              {activeTab === 'services' && (
+                <div>
+                  <div className="flex items-center justify-between mb-6 pb-3 border-b border-slate-100">
+                    <div>
+                      <h3 className="text-lg font-bold text-slate-900">Main Website Posts & Categories</h3>
+                      <p className="text-xs text-slate-500">Add new categories, edit service titles, change pictures & update descriptions</p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setEditingService(null);
+                        setServiceForm({
+                          id: '',
+                          title: '',
+                          icon: 'Utensils',
+                          shortDesc: '',
+                          detailedDesc: '',
+                          imageUrl: '',
+                          featuresText: 'شراء فوري, دفع كاش, نقل مجاني'
+                        });
+                        setShowAddService(true);
+                      }}
+                      className="px-4 py-2 bg-amber-600 text-white text-xs font-extrabold rounded-xl flex items-center gap-1.5 shadow-sm hover:bg-amber-700 cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Add New Category / Service</span>
+                    </button>
+                  </div>
+
+                  {/* Add / Edit Service Form Modal / Box */}
+                  {(showAddService || editingService) && (
+                    <form onSubmit={handleSaveService} className="mb-6 p-4 sm:p-5 bg-amber-50 border border-amber-200 rounded-2xl space-y-4">
+                      <div className="flex items-center justify-between border-b border-amber-200/80 pb-2">
+                        <h4 className="text-sm font-bold text-amber-950">
+                          {editingService ? `Edit Category: ${editingService.title}` : 'Add New Category / Service'}
+                        </h4>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowAddService(false);
+                            setEditingService(null);
+                          }}
+                          className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Service Title / Name</label>
+                          <input
+                            type="text"
+                            required
+                            value={serviceForm.title}
+                            onChange={(e) => setServiceForm({ ...serviceForm, title: e.target.value })}
+                            placeholder="e.g. شراء مطابخ ألمنيوم ومطاعم"
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Picture / Photo Image URL</label>
+                          <input
+                            type="url"
+                            required
+                            value={serviceForm.imageUrl}
+                            onChange={(e) => setServiceForm({ ...serviceForm, imageUrl: e.target.value })}
+                            placeholder="https://images.unsplash.com/..."
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Icon Style</label>
+                          <select
+                            value={serviceForm.icon}
+                            onChange={(e) => setServiceForm({ ...serviceForm, icon: e.target.value })}
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                          >
+                            <option value="Utensils">Kitchens (Utensils)</option>
+                            <option value="BedDouble">Bedrooms (BedDouble)</option>
+                            <option value="Wind">Air Conditioners (Wind)</option>
+                            <option value="Sofa">Sofas & Living Rooms (Sofa)</option>
+                            <option value="Hotel">Hotels & Furnished (Hotel)</option>
+                            <option value="Tv">Electronics & TVs (Tv)</option>
+                            <option value="Sparkles">General / Premium (Sparkles)</option>
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Features List (Comma Separated)</label>
+                          <input
+                            type="text"
+                            value={serviceForm.featuresText}
+                            onChange={(e) => setServiceForm({ ...serviceForm, featuresText: e.target.value })}
+                            placeholder="e.g. أعلى سعر, نقل مجاني, فك وتركيب"
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Short Description</label>
+                        <textarea
+                          rows={2}
+                          value={serviceForm.shortDesc}
+                          onChange={(e) => setServiceForm({ ...serviceForm, shortDesc: e.target.value })}
+                          placeholder="Brief description of what you buy in this category..."
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
+                        />
+                      </div>
+
+                      <div className="flex justify-end gap-2 pt-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowAddService(false);
+                            setEditingService(null);
+                          }}
+                          className="px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200 rounded-lg cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          className="px-5 py-2 bg-amber-600 text-white text-xs font-bold rounded-lg shadow-md cursor-pointer hover:bg-amber-700"
+                        >
+                          {editingService ? 'Update Category' : 'Save New Category'}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  {/* Services List */}
+                  <div className="space-y-4">
+                    {services.map((srv) => (
+                      <div key={srv.id} className="p-4 border border-slate-200 rounded-xl bg-slate-50 flex flex-col sm:flex-row gap-4 items-start justify-between shadow-xs">
+                        <div className="flex gap-3">
+                          <img src={srv.imageUrl} alt={srv.title} className="w-20 h-20 rounded-xl object-cover shrink-0 border border-slate-300 shadow-sm" />
+                          <div>
+                            <h4 className="text-sm font-extrabold text-slate-900">{srv.title}</h4>
+                            <p className="text-xs text-slate-600 mt-1 line-clamp-2">{srv.shortDesc}</p>
+                            <div className="flex flex-wrap gap-1 mt-2">
+                              {srv.features?.map((f, idx) => (
+                                <span key={idx} className="text-[10px] bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-md">
+                                  ✓ {f}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
+                          <button
+                            onClick={() => {
+                              setEditingService(srv);
+                              setServiceForm({
+                                id: srv.id,
+                                title: srv.title,
+                                icon: srv.icon || 'Utensils',
+                                shortDesc: srv.shortDesc,
+                                detailedDesc: srv.detailedDesc,
+                                imageUrl: srv.imageUrl,
+                                featuresText: srv.features ? srv.features.join(', ') : ''
+                              });
+                              setShowAddService(false);
+                            }}
+                            className="px-3 py-1.5 bg-amber-100 text-amber-900 hover:bg-amber-200 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                            <span>Edit Service & Picture</span>
+                          </button>
+
+                          <button
+                            onClick={() => {
+                              if (confirm(`Delete service category "${srv.title}"?`)) {
+                                deleteService(srv.id);
+                              }
+                            }}
+                            className="p-1.5 bg-red-100 text-red-700 hover:bg-red-200 rounded-lg cursor-pointer"
+                            title="Delete Category"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 5: TESTIMONIALS */}
+              {activeTab === 'testimonials' && (
+                <div>
+                  <div className="flex items-center justify-between mb-6 pb-3 border-b border-slate-100">
+                    <div>
+                      <h3 className="text-lg font-bold text-slate-900">Client Reviews & Testimonials</h3>
+                      <p className="text-xs text-slate-500">Manage real customer reviews displayed on the website</p>
+                    </div>
+                    <button
+                      onClick={() => {
+                        setEditingTestimonial(null);
+                        setTestimonialForm({ id: '', name: '', comment: '', avatarUrl: '', district: 'المدينة المنورة' });
+                        setShowAddTestimonial(true);
+                      }}
+                      className="px-4 py-2 bg-amber-600 text-white text-xs font-extrabold rounded-xl flex items-center gap-1.5 shadow-sm hover:bg-amber-700 cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Add New Review</span>
+                    </button>
+                  </div>
+
+                  {(showAddTestimonial || editingTestimonial) && (
+                    <form onSubmit={handleSaveTestimonial} className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-2xl space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-bold text-amber-950">
+                          {editingTestimonial ? 'Edit Review' : 'Add Client Review'}
+                        </h4>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowAddTestimonial(false);
+                            setEditingTestimonial(null);
+                          }}
+                          className="text-slate-400 hover:text-slate-600 cursor-pointer"
+                        >
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input
+                          type="text"
+                          required
+                          placeholder="Client Name (e.g. أمجد الجهني)"
+                          value={testimonialForm.name}
+                          onChange={(e) => setTestimonialForm({ ...testimonialForm, name: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                        />
+                        <input
+                          type="text"
+                          placeholder="District / Handle (e.g. العزيزية)"
+                          value={testimonialForm.district}
+                          onChange={(e) => setTestimonialForm({ ...testimonialForm, district: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                        />
+                        <input
+                          type="url"
+                          placeholder="Avatar Image URL (Optional)"
+                          value={testimonialForm.avatarUrl}
+                          onChange={(e) => setTestimonialForm({ ...testimonialForm, avatarUrl: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold sm:col-span-2"
+                        />
+                      </div>
+
+                      <textarea
+                        required
+                        rows={3}
+                        placeholder="Client comment text..."
+                        value={testimonialForm.comment}
+                        onChange={(e) => setTestimonialForm({ ...testimonialForm, comment: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
+                      />
+
+                      <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setShowAddTestimonial(false);
+                            setEditingTestimonial(null);
+                          }}
+                          className="px-3 py-1 text-xs font-bold text-slate-600"
+                        >
+                          Cancel
+                        </button>
+                        <button type="submit" className="px-4 py-1.5 bg-amber-600 text-white text-xs font-bold rounded-lg shadow">
+                          Save Review
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  <div className="space-y-3">
+                    {testimonials.map((t) => (
+                      <div key={t.id} className="p-3.5 border border-slate-200 rounded-xl bg-white flex items-start justify-between gap-3 shadow-xs">
+                        <div className="flex gap-3">
+                          <img src={t.avatarUrl || 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80'} alt={t.name} className="w-10 h-10 rounded-full object-cover shrink-0 border border-amber-300" />
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <h4 className="text-xs font-extrabold text-slate-900">{t.name}</h4>
+                              <span className="text-[10px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md font-mono">{t.district}</span>
+                            </div>
+                            <p className="text-xs text-slate-600 mt-1">{t.comment}</p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            onClick={() => {
+                              setEditingTestimonial(t);
+                              setTestimonialForm({
+                                id: t.id,
+                                name: t.name,
+                                comment: t.comment,
+                                avatarUrl: t.avatarUrl || '',
+                                district: t.district || ''
+                              });
+                              setShowAddTestimonial(false);
+                            }}
+                            className="p-1.5 bg-amber-100 text-amber-900 rounded-lg hover:bg-amber-200 cursor-pointer"
+                            title="Edit Review"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (confirm('Delete this review?')) deleteTestimonial(t.id);
+                            }}
+                            className="p-1.5 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 cursor-pointer"
+                            title="Delete Review"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 4: FAQS */}
+              {activeTab === 'faqs' && (
+                <div>
+                  <div className="flex items-center justify-between mb-6 pb-3 border-b border-slate-100">
+                    <div>
+                      <h3 className="text-lg font-bold text-slate-900">Frequently Asked Questions</h3>
+                      <p className="text-xs text-slate-500">Add, edit or delete questions and answers</p>
+                    </div>
+                    <button
+                      onClick={() => setShowAddFaq(true)}
+                      className="px-4 py-2 bg-amber-600 text-white text-xs font-extrabold rounded-xl flex items-center gap-1.5 shadow-sm hover:bg-amber-700 cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Add New FAQ</span>
+                    </button>
+                  </div>
+
+                  {showAddFaq && (
+                    <form onSubmit={handleCreateFAQ} className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-2xl space-y-3">
+                      <h4 className="text-sm font-bold text-amber-950">Add FAQ</h4>
+                      <input
+                        type="text"
+                        required
+                        placeholder="Question (e.g. هل تسليم الكاش فوري؟)"
+                        value={newFaq.question}
+                        onChange={(e) => setNewFaq({ ...newFaq, question: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                      />
+                      <textarea
+                        required
+                        placeholder="Answer details..."
+                        rows={3}
+                        value={newFaq.answer}
+                        onChange={(e) => setNewFaq({ ...newFaq, answer: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
+                      />
+                      <div className="flex justify-end gap-2">
+                        <button type="button" onClick={() => setShowAddFaq(false)} className="px-3 py-1 text-xs font-bold text-slate-600">Cancel</button>
+                        <button type="submit" className="px-4 py-1.5 bg-amber-600 text-white text-xs font-bold rounded-lg">Save FAQ</button>
+                      </div>
+                    </form>
+                  )}
+
+                  <div className="space-y-3">
+                    {faqs.map((faq, index) => (
+                      <div key={index} className="p-3.5 border border-slate-200 rounded-xl bg-white flex items-start justify-between gap-3">
+                        <div className="space-y-1">
+                          <p className="text-xs font-bold text-slate-900">{faq.question}</p>
+                          <p className="text-xs text-slate-600">{faq.answer}</p>
+                        </div>
+                        <button
+                          onClick={() => {
+                            if (confirm('Delete this FAQ?')) deleteFAQ(index);
+                          }}
+                          className="p-1.5 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 cursor-pointer shrink-0"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 5 (MOTHER PANEL ONLY): CLIENT ACCOUNTS */}
+              {activeTab === 'clients' && isMother && (
+                <div>
+                  <div className="flex items-center justify-between mb-6 pb-3 border-b border-slate-100">
+                    <div>
+                      <h3 className="text-lg font-bold text-slate-900">Client Admin Accounts (Mother Panel Control)</h3>
+                      <p className="text-xs text-slate-500">Create login credentials to give admin panel access to your clients</p>
+                    </div>
+                    <button
+                      onClick={() => setShowAddClient(true)}
+                      className="px-4 py-2 bg-purple-700 text-white text-xs font-extrabold rounded-xl flex items-center gap-1.5 shadow-sm hover:bg-purple-800 cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Create New Client Access</span>
+                    </button>
+                  </div>
+
+                  {showAddClient && (
+                    <form onSubmit={handleCreateClient} className="mb-6 p-4 bg-purple-50 border border-purple-200 rounded-2xl space-y-3">
+                      <h4 className="text-sm font-bold text-purple-950">New Client Account Credentials</h4>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input
+                          type="text"
+                          required
+                          placeholder="Client Name (e.g. قيصر مارت)"
+                          value={newClient.clientName}
+                          onChange={(e) => setNewClient({ ...newClient, clientName: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                        />
+                        <input
+                          type="email"
+                          required
+                          placeholder="Client Login Email"
+                          value={newClient.email}
+                          onChange={(e) => setNewClient({ ...newClient, email: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                        />
+                        <input
+                          type="text"
+                          required
+                          placeholder="Client Password"
+                          value={newClient.password}
+                          onChange={(e) => setNewClient({ ...newClient, password: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Phone Number"
+                          value={newClient.phone}
+                          onChange={(e) => setNewClient({ ...newClient, phone: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                        />
+                      </div>
+
+                      <div className="flex justify-end gap-2 pt-2">
+                        <button type="button" onClick={() => setShowAddClient(false)} className="px-3 py-1 text-xs font-bold text-slate-600">Cancel</button>
+                        <button type="submit" className="px-4 py-1.5 bg-purple-700 text-white text-xs font-bold rounded-lg shadow">Create Client</button>
+                      </div>
+                    </form>
+                  )}
+
+                  <div className="space-y-3">
+                    {clients.map((client) => (
+                      <div key={client.id} className="p-4 border border-slate-200 rounded-xl bg-slate-50 flex items-center justify-between gap-4">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <h4 className="text-sm font-extrabold text-slate-900">{client.clientName}</h4>
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${client.status === 'active' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                              {client.status.toUpperCase()}
+                            </span>
+                          </div>
+                          <p className="text-xs font-mono text-slate-600 mt-1">Email: <strong>{client.email}</strong> | Pass: <strong>{client.password}</strong></p>
+                          <p className="text-[11px] text-slate-400">Created: {client.createdAt}</p>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => {
+                              const newStatus = client.status === 'active' ? 'suspended' : 'active';
+                              updateClient({ ...client, status: newStatus });
+                            }}
+                            className={`px-3 py-1.5 text-xs font-bold rounded-lg cursor-pointer ${
+                              client.status === 'active' ? 'bg-amber-100 text-amber-900 hover:bg-amber-200' : 'bg-green-100 text-green-900 hover:bg-green-200'
+                            }`}
+                          >
+                            {client.status === 'active' ? 'Suspend' : 'Activate'}
+                          </button>
+
+                          <button
+                            onClick={() => {
+                              if (confirm('Delete this client account?')) deleteClient(client.id);
+                            }}
+                            className="p-1.5 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                </div>
+              )}
+
+            </div>
+
+          </div>
+        )}
+
+      </div>
+    </div>
+  );
+};

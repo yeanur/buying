@@ -1,0 +1,8 @@
+{
+  "name": "Kaysar Mart - قيصر مارت لشراء الأثاث المستعمل",
+  "description": "قيصر مارت (Kaysar Mart) لشراء الأثاث المستعمل والمكيفات وغرف النوم والمطابخ بأعلى الأسعار بالمدينة المنورة مع الفك والنقل المجاني والدفع الكاش الفوري. تواصل معنا على 01630760258.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

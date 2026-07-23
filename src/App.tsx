@@ -18,12 +18,39 @@ import { AdminPortal } from './components/admin/AdminPortal';
 function MainApp() {
   const [isAdminModalOpen, setIsAdminModalOpen] = useState(false);
 
-  // URL route handler: open portal automatically if URL path is /login or hash is #login
+  // URL route handler: open portal automatically if URL path, hash, or search matches admin/login/superadmin/mother routes
   useEffect(() => {
     const handleRouteCheck = () => {
-      const path = window.location.pathname;
-      const hash = window.location.hash;
-      if (path === '/login' || path.endsWith('/login') || hash === '#login') {
+      const path = window.location.pathname.toLowerCase();
+      const hash = window.location.hash.toLowerCase();
+      const search = window.location.search.toLowerCase();
+
+      const isAdminPath =
+        path === '/admin' ||
+        path === '/superadmin' ||
+        path === '/super-admin' ||
+        path === '/mother' ||
+        path === '/login' ||
+        path.endsWith('/admin') ||
+        path.endsWith('/superadmin') ||
+        path.endsWith('/super-admin') ||
+        path.endsWith('/mother') ||
+        path.endsWith('/login');
+
+      const isAdminHash =
+        hash === '#admin' ||
+        hash === '#superadmin' ||
+        hash === '#super-admin' ||
+        hash === '#mother' ||
+        hash === '#login';
+
+      const isAdminSearch =
+        search.includes('admin') ||
+        search.includes('login') ||
+        search.includes('mother') ||
+        search.includes('superadmin');
+
+      if (isAdminPath || isAdminHash || isAdminSearch) {
         setIsAdminModalOpen(true);
       }
     };
@@ -86,8 +113,8 @@ function MainApp() {
         isOpen={isAdminModalOpen}
         onClose={() => {
           setIsAdminModalOpen(false);
-          if (window.location.hash === '#login') {
-            window.history.pushState('', document.title, window.location.pathname);
+          if (window.location.hash || window.location.pathname !== '/') {
+            window.history.pushState('', document.title, '/');
           }
         }}
       />

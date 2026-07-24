@@ -24,6 +24,10 @@ const DEFAULT_SITE_SETTINGS: SiteSettings = {
   phoneNumber: PHONE_NUMBER,
   phoneInt: PHONE_INT,
   whatsappUrl: WHATSAPP_URL,
+  facebookUrl: 'https://www.facebook.com/shiraalathath',
+  youtubeUrl: 'https://www.youtube.com/@buysfurnitures',
+  xUrl: 'https://x.com/furnituresbuy',
+  instagramUrl: 'https://www.instagram.com/buysfurniture/',
   instagramHandle: 'buysfurniture',
   instagramFollowers: '2,644',
   instagramPostsCount: '878',
@@ -131,9 +135,14 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (saved) {
       const parsed = JSON.parse(saved);
       if (parsed.phoneNumber === '01630760258' || !parsed.phoneNumber) {
-        return { ...parsed, phoneNumber: DEFAULT_SITE_SETTINGS.phoneNumber, phoneInt: DEFAULT_SITE_SETTINGS.phoneInt, whatsappUrl: DEFAULT_SITE_SETTINGS.whatsappUrl };
+        parsed.phoneNumber = DEFAULT_SITE_SETTINGS.phoneNumber;
+        parsed.phoneInt = DEFAULT_SITE_SETTINGS.phoneInt;
+        parsed.whatsappUrl = DEFAULT_SITE_SETTINGS.whatsappUrl;
       }
-      return parsed;
+      return {
+        ...DEFAULT_SITE_SETTINGS,
+        ...parsed
+      };
     }
     return DEFAULT_SITE_SETTINGS;
   });

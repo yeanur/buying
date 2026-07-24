@@ -65,6 +65,10 @@ export interface SiteSettings {
   phoneNumber: string;
   phoneInt: string;
   whatsappUrl: string;
+  facebookUrl?: string;
+  youtubeUrl?: string;
+  xUrl?: string;
+  instagramUrl?: string;
   instagramHandle: string;
   instagramFollowers: string;
   instagramPostsCount: string;

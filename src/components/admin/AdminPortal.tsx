@@ -73,6 +73,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
   const [settingsForm, setSettingsForm] = useState(siteSettings);
   const [settingsSaved, setSettingsSaved] = useState(false);
 
+  React.useEffect(() => {
+    setSettingsForm(siteSettings);
+  }, [siteSettings]);
+
   // Instagram Form State
   const [editingPost, setEditingPost] = useState<InstagramPost | null>(null);
   const [newPost, setNewPost] = useState<Omit<InstagramPost, 'id'>>({
@@ -548,6 +552,56 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                           onChange={(e) => setSettingsForm({ ...settingsForm, instagramHandle: e.target.value })}
                           className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-500"
                         />
+                      </div>
+                    </div>
+
+                    {/* Social Media Links Management */}
+                    <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+                      <h4 className="text-xs font-extrabold text-slate-800 uppercase tracking-wider">Social Media Links (روابط وسائل التواصل الاجتماعي)</h4>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Facebook URL (رابط الفيسبوك)</label>
+                          <input
+                            type="text"
+                            value={settingsForm.facebookUrl || ''}
+                            onChange={(e) => setSettingsForm({ ...settingsForm, facebookUrl: e.target.value })}
+                            placeholder="https://www.facebook.com/..."
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">YouTube URL (رابط اليوتيوب)</label>
+                          <input
+                            type="text"
+                            value={settingsForm.youtubeUrl || ''}
+                            onChange={(e) => setSettingsForm({ ...settingsForm, youtubeUrl: e.target.value })}
+                            placeholder="https://www.youtube.com/@..."
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">X / Twitter URL (رابط منصة X)</label>
+                          <input
+                            type="text"
+                            value={settingsForm.xUrl || ''}
+                            onChange={(e) => setSettingsForm({ ...settingsForm, xUrl: e.target.value })}
+                            placeholder="https://x.com/..."
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-500"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Instagram URL (رابط الانستغرام)</label>
+                          <input
+                            type="text"
+                            value={settingsForm.instagramUrl || ''}
+                            onChange={(e) => setSettingsForm({ ...settingsForm, instagramUrl: e.target.value })}
+                            placeholder="https://www.instagram.com/..."
+                            className="w-full px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-500"
+                          />
+                        </div>
                       </div>
                     </div>
 

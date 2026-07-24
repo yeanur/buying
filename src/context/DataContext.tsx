@@ -83,7 +83,7 @@ const DEFAULT_CLIENTS: ClientAccount[] = [
     clientName: 'قيصر مارت - فرع المدينة',
     email: 'client@kaysarmart.com',
     password: 'client123',
-    phone: '01630760258',
+    phone: '0531218591',
     status: 'active',
     createdAt: '2026-01-15'
   }
@@ -128,7 +128,14 @@ const DataContext = createContext<DataContextType | undefined>(undefined);
 export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(() => {
     const saved = localStorage.getItem('km_site_settings');
-    return saved ? JSON.parse(saved) : DEFAULT_SITE_SETTINGS;
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed.phoneNumber === '01630760258' || !parsed.phoneNumber) {
+        return { ...parsed, phoneNumber: DEFAULT_SITE_SETTINGS.phoneNumber, phoneInt: DEFAULT_SITE_SETTINGS.phoneInt, whatsappUrl: DEFAULT_SITE_SETTINGS.whatsappUrl };
+      }
+      return parsed;
+    }
+    return DEFAULT_SITE_SETTINGS;
   });
 
   const [services, setServices] = useState<ServiceCategory[]>(() => {

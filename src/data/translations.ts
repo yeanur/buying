@@ -238,7 +238,7 @@ export const translations: Record<Language, Translations> = {
       navFAQ: 'الأسئلة الشائعة',
       navContact: 'تواصل معنا',
       btnValuation: 'اطلب تسعيرة كاش',
-      btnCall: '01630760258',
+      btnCall: '0531218591',
       langToggle: 'English'
     },
     hero: {
@@ -254,7 +254,7 @@ export const translations: Record<Language, Translations> = {
       topValuationSub: 'تثمين عادل للأثاث',
       service247: 'خدمة 24 ساعة',
       service247Sub: 'جميع أحياء المدينة',
-      btnCallNow: 'اتصل بنا الآن: 01630760258',
+      btnCallNow: 'اتصل بنا الآن: 0531218591',
       btnWhatsAppPhotos: 'إرسال صور الأثاث عبر الواتساب',
       btnTryCalculator: 'هل تريد تجربة حاسبة تقييم الأثاث التفاعلية مجاناً؟ اضغط هنا',
       cardHeadline: 'نشتري غرف النوم، المكيفات، المطابخ، والمجالس بأعلى تقييم',
@@ -267,7 +267,7 @@ export const translations: Record<Language, Translations> = {
       badge: 'الوصول السريع للأقسام',
       title: 'اختر الخيار الذي تريد بيعه أو الاستفسار عنه',
       phoneNumTitle: 'أرقام شراء الأثاث',
-      phoneNumSub: '01630760258',
+      phoneNumSub: '0531218591',
       harajTitle: 'شراء أثاث حراج',
       harajSub: 'تصفية وحراج المدينة',
       assocTitle: 'جمعية الأثاث',
@@ -278,7 +278,7 @@ export const translations: Record<Language, Translations> = {
       kitchensSub: 'ألمنيوم وكلادينج ورخام',
       bedroomTitle: 'شراء غرف نوم',
       bedroomSub: 'غرف كاملة ودواليب',
-      btnCall: 'اتـصـــــــل بـنـــــــا الآن: 01630760258'
+      btnCall: 'اتـصـــــــل بـنـــــــا الآن: 0531218591'
     },
     calculator: {
       title: 'حاسبة تقييم الأثاث المستعمل بالمدينة المنورة',
@@ -302,7 +302,7 @@ export const translations: Record<Language, Translations> = {
       summaryCond: 'الحالة والعدد:',
       summaryLocation: 'موقع المعاينة:',
       btnWhatsApp: 'إرسال التفاصيل عبر الواتساب فوراً للتقييم',
-      btnCallDirect: 'أو اتصل بنا مباشرة للمعاينة: 01630760258',
+      btnCallDirect: 'أو اتصل بنا مباشرة للمعاينة: 0531218591',
       modalTitle: 'حاسبة تقييم الأثاث الكاش'
     },
     services: {
@@ -310,7 +310,7 @@ export const translations: Record<Language, Translations> = {
       title: 'نشتري جميع أنواع الأثاث والأجهزة والمعدات بأعلى الأسعار',
       subtitle: 'نعرف جيداً القيمة الحقيقية لعفشك وأثاثك المعروض للبيع، لذلك نقدم لك أعلى سعر في السوق بدون بخس مع التكفل التام بكافة مصاريف الفك والنقل.',
       itemsHeader: 'أبرز الأصناف التي نشتريها في هذا القسم:',
-      btnInspection: 'اطلب معاينة مجانية: 01630760258',
+      btnInspection: 'اطلب معاينة مجانية: 0531218591',
       btnWhatsApp: 'إرسال صور للواتساب الآن',
       gridTitle: 'جميع أقسام شراء العفش والأثاث المتاحة',
       valuationBadge: 'تثمين ومعاينة كاش',
@@ -428,14 +428,14 @@ export const translations: Record<Language, Translations> = {
       guaranteeText: 'خدمة مضمونة بالكامل',
       bannerTitle: 'تصفية شاملة لشقق العزاب، أثاث الفنادق، والشركات بالكامل',
       bannerSub: 'شراء كافة المحتويات كاش دفعة واحدة بأسرع وقت بالمدينة المنورة.',
-      btnCall: 'اتصل الآن: 01630760258'
+      btnCall: 'اتصل الآن: 0531218591'
     },
     steps: {
       badge: 'خطوات عملية الشراء البسيطة',
       title: 'كيف تبيع أثاثك المستعمل في 4 خطوات سهلة وسريعة؟',
       subtitle: 'نوفر عليك عناء البحث والنقل. اتصل بنا وسيتولى فريقنا كل التفاصيل من المعاينة وحتى تحميل العفش.',
       step1Title: 'التواصل أو إرسال الصور',
-      step1Desc: 'اتصل بنا على 01630760258 أو أرسل صور أثاثك عبر الواتساب للتقييم الأولي.',
+      step1Desc: 'اتصل بنا على 0531218591 أو أرسل صور أثاثك عبر الواتساب للتقييم الأولي.',
       step2Title: 'المعاينة والتثمين المباشر',
       step2Desc: 'يصلك مندوبنا المختص في موقعك بأي حي بالمدينة المنورة لمعاينة الأثاث بدقة.',
       step3Title: 'استلام المبلغ كاش فوراً',
@@ -494,7 +494,7 @@ export const translations: Record<Language, Translations> = {
       subtitle: 'جمعنا لك الإجابات الشافية عن آلية النقل والفك المجاني والتثمين والدفع الكاش.',
       moreQuestions: 'هل لديك سؤال آخر لم تجد إجابته هنا؟',
       moreQuestionsSub: 'فريق خدمة العملاء متواجد على مدار 24 ساعة للإجابة عن أية استفسارات فوراً.',
-      btnCallHelp: 'تواصل معنا عبر الهاتف: 01630760258',
+      btnCallHelp: 'تواصل معنا عبر الهاتف: 0531218591',
       items: [
         {
           question: 'هل خدمة الفك والنقل مجانية عند بيع الأثاث المستعمل؟',
@@ -506,7 +506,7 @@ export const translations: Record<Language, Translations> = {
         },
         {
           question: 'كيف يتم تحديد سعر وتقييم الأثاث المستعمل؟',
-          answer: 'نرسل مندوباً متخصصاً لمعاينة الأثاث مجاناً في موقعك بالمدينة المنورة، أو يمكنك إرسال صور الأثاث عبر الواتساب (01630760258) لتحصل على تثمين فوري بناءً على النظافة، العمر، ونوع الخامات.'
+          answer: 'نرسل مندوباً متخصصاً لمعاينة الأثاث مجاناً في موقعك بالمدينة المنورة، أو يمكنك إرسال صور الأثاث عبر الواتساب (0531218591) لتحصل على تثمين فوري بناءً على النظافة، العمر، ونوع الخامات.'
         },
         {
           question: 'متى يتم دفع المبلغ المتفق عليه؟',
@@ -522,7 +522,7 @@ export const translations: Record<Language, Translations> = {
         },
         {
           question: 'هل يمكنني التواصل معكم في أي وقت؟',
-          answer: 'نعم! خدمتنا متاحة على مدار 24 ساعة طوال أيام الأسبوع. يمكنك الاتصال بنا المباشر أو إرسال رسالة عبر الواتساب على الرقم 01630760258 وسنرد عليك فوراً.'
+          answer: 'نعم! خدمتنا متاحة على مدار 24 ساعة طوال أيام الأسبوع. يمكنك الاتصال بنا المباشر أو إرسال رسالة عبر الواتساب على الرقم 0531218591 وسنرد عليك فوراً.'
         }
       ]
     },
@@ -544,12 +544,12 @@ export const translations: Record<Language, Translations> = {
       directPhone: 'الاتصال المباشر:',
       directWhatsApp: 'مراسلة الواتساب 24/7:',
       directLocation: 'مقر المعاينة والانطلاق:',
-      directLocationSub: 'المدينة المنورة - جميع الأحياء وضواحيها',
+      directLocationSub: 'حراج المدينة المنورة - طريق عثمان بن عفان',
       directHours: 'أوقات العمل والمعاينة:',
       directHoursSub: 'على مدار 24 ساعة طوال أيام الأسبوع'
     },
     floating: {
-      callTooltip: 'اتصل بنا: 01630760258',
+      callTooltip: 'اتصل بنا: 0531218591',
       waTooltip: 'واتساب مباشر لتشخيص وصور الأثاث'
     },
     footer: {
@@ -558,8 +558,8 @@ export const translations: Record<Language, Translations> = {
       linksTitle: 'استكشف الموقع',
       servicesTitle: 'أقسام الشراء الرئيسية',
       contactTitle: 'تواصل معنا مباشرة',
-      directCall: '01630760258',
-      directWa: 'واتساب: 01630760258',
+      directCall: '0531218591',
+      directWa: 'واتساب: 0531218591',
       rights: '© 2026 جميع الحقوق محفوظة - محلات قيصر مارت لشراء الأثاث المستعمل بالمدينة المنورة.',
       guarantee: 'خدمة معتمدة وسريعة 100%'
     }
@@ -583,7 +583,7 @@ export const translations: Record<Language, Translations> = {
       navFAQ: 'FAQs',
       navContact: 'Contact Us',
       btnValuation: 'Get Cash Offer',
-      btnCall: '01630760258',
+      btnCall: '0531218591',
       langToggle: 'العربية'
     },
     hero: {
@@ -599,7 +599,7 @@ export const translations: Record<Language, Translations> = {
       topValuationSub: 'Fair & honest pricing',
       service247: '24/7 Availability',
       service247Sub: 'Covering all Medina districts',
-      btnCallNow: 'Call Us Now: 01630760258',
+      btnCallNow: 'Call Us Now: 0531218591',
       btnWhatsAppPhotos: 'Send Furniture Photos on WhatsApp',
       btnTryCalculator: 'Try our free interactive valuation calculator here',
       cardHeadline: 'We Buy Bedrooms, ACs, Kitchens & Living Sets at Top Rates',
@@ -612,7 +612,7 @@ export const translations: Record<Language, Translations> = {
       badge: 'Quick Category Navigation',
       title: 'Select what you want to sell or enquire about',
       phoneNumTitle: 'Furniture Buying Numbers',
-      phoneNumSub: '01630760258',
+      phoneNumSub: '0531218591',
       harajTitle: 'Haraj Furniture Clearance',
       harajSub: 'Medina Haraj & Clearance',
       assocTitle: 'Furniture Association',
@@ -623,7 +623,7 @@ export const translations: Record<Language, Translations> = {
       kitchensSub: 'Aluminum, Cladding, Wood',
       bedroomTitle: 'Buy Bedroom Sets',
       bedroomSub: 'Complete sets & Wardrobes',
-      btnCall: 'Call Us Now: 01630760258'
+      btnCall: 'Call Us Now: 0531218591'
     },
     calculator: {
       title: 'Used Furniture Valuation Calculator in Medina',
@@ -647,7 +647,7 @@ export const translations: Record<Language, Translations> = {
       summaryCond: 'Condition & Quantity:',
       summaryLocation: 'Inspection Location:',
       btnWhatsApp: 'Send Details via WhatsApp for Instant Offer',
-      btnCallDirect: 'Or Call Us Directly for Inspection: 01630760258',
+      btnCallDirect: 'Or Call Us Directly for Inspection: 0531218591',
       modalTitle: 'Cash Furniture Valuation Calculator'
     },
     services: {
@@ -655,7 +655,7 @@ export const translations: Record<Language, Translations> = {
       title: 'We Buy All Types of Furniture, Appliances & Equipment at Top Rates',
       subtitle: 'We recognize the true value of your pre-owned items. We offer the highest prices in Medina without undervaluation, covering all disassembly and shipping expenses.',
       itemsHeader: 'Main items we buy in this category:',
-      btnInspection: 'Request Free Inspection: 01630760258',
+      btnInspection: 'Request Free Inspection: 0531218591',
       btnWhatsApp: 'Send Photos on WhatsApp Now',
       gridTitle: 'All Available Furniture Buying Categories',
       valuationBadge: 'Cash Evaluation & Removal',
@@ -773,14 +773,14 @@ export const translations: Record<Language, Translations> = {
       guaranteeText: '100% Guaranteed Service',
       bannerTitle: 'Full Liquidations for Apartments, Hotels & Offices',
       bannerSub: 'Buying complete contents in one lump-sum instant cash payment in Medina.',
-      btnCall: 'Call Now: 01630760258'
+      btnCall: 'Call Now: 0531218591'
     },
     steps: {
       badge: 'Simple Purchase Steps',
       title: 'How to Sell Your Used Furniture in 4 Easy Steps?',
       subtitle: 'No hassle of searching or transporting. Contact us and our team handles everything from evaluation to loading.',
       step1Title: 'Contact or Send Photos',
-      step1Desc: 'Call 01630760258 or send photos of your furniture via WhatsApp for initial evaluation.',
+      step1Desc: 'Call 0531218591 or send photos of your furniture via WhatsApp for initial evaluation.',
       step2Title: 'On-Site Inspection & Pricing',
       step2Desc: 'Our representative arrives at your location anywhere in Medina to inspect items closely.',
       step3Title: 'Receive Instant Cash Payment',
@@ -839,7 +839,7 @@ export const translations: Record<Language, Translations> = {
       subtitle: 'Clear answers regarding free disassembly, transport, valuation, and instant cash payment.',
       moreQuestions: 'Have another question not listed here?',
       moreQuestionsSub: 'Our customer service team is available 24/7 to answer all inquiries immediately.',
-      btnCallHelp: 'Call Us Directly: 01630760258',
+      btnCallHelp: 'Call Us Directly: 0531218591',
       items: [
         {
           question: 'Is disassembly and transport really 100% free?',
@@ -851,7 +851,7 @@ export const translations: Record<Language, Translations> = {
         },
         {
           question: 'How is the used furniture price evaluated?',
-          answer: 'We send a specialist to inspect items at your location in Medina for free, or you can send photos via WhatsApp (01630760258) for an instant estimate based on quality, age, and condition.'
+          answer: 'We send a specialist to inspect items at your location in Medina for free, or you can send photos via WhatsApp (0531218591) for an instant estimate based on quality, age, and condition.'
         },
         {
           question: 'When is the payment made?',
@@ -867,7 +867,7 @@ export const translations: Record<Language, Translations> = {
         },
         {
           question: 'Can I contact you at any time?',
-          answer: 'Yes! Our service is available 24 hours a day, 7 days a week. You can call us directly or send a WhatsApp message to 01630760258 and we will respond immediately.'
+          answer: 'Yes! Our service is available 24 hours a day, 7 days a week. You can call us directly or send a WhatsApp message to 0531218591 and we will respond immediately.'
         }
       ]
     },
@@ -889,12 +889,12 @@ export const translations: Record<Language, Translations> = {
       directPhone: 'Direct Phone Call:',
       directWhatsApp: '24/7 WhatsApp Chat:',
       directLocation: 'Operating Headquarters:',
-      directLocationSub: 'Medina - All Districts & Suburbs',
+      directLocationSub: 'Haraj Medina, Uthman Ibn Affan Road',
       directHours: 'Operating Hours:',
       directHoursSub: '24 Hours / 7 Days a Week'
     },
     floating: {
-      callTooltip: 'Call Us: 01630760258',
+      callTooltip: 'Call Us: 0531218591',
       waTooltip: 'Direct WhatsApp for Photo Evaluation'
     },
     footer: {
@@ -903,8 +903,8 @@ export const translations: Record<Language, Translations> = {
       linksTitle: 'Explore Site',
       servicesTitle: 'Main Buying Categories',
       contactTitle: 'Contact Us Directly',
-      directCall: '01630760258',
-      directWa: 'WhatsApp: 01630760258',
+      directCall: '0531218591',
+      directWa: 'WhatsApp: 0531218591',
       rights: '© 2026 All Rights Reserved - Kaysar Mart Used Furniture Buying Stores in Medina.',
       guarantee: '100% Fast & Certified Service'
     }

@@ -223,16 +223,25 @@ export const ContactSection: React.FC = () => {
             </div>
 
             {/* Embedded Google Map Frame */}
-            <div className="rounded-3xl overflow-hidden border-2 border-amber-200 shadow-md h-56 relative bg-slate-100">
+            <div className="rounded-3xl overflow-hidden border-2 border-amber-200 shadow-md h-64 relative bg-slate-100 flex flex-col">
               <iframe
-                title="Google Maps Location Medina"
-                src="https://maps.google.com/maps?q=%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%86%D8%A9%20%D8%A7%D9%84%D9%85%D9%8A%D9%86%D9%88%D8%B1%D8%A9&t=m&z=11&ie=UTF8&iwloc=&output=embed"
+                title="Google Maps Location Haraj Medina"
+                src="https://maps.google.com/maps?q=%D8%AD%D8%B1%D8%A7%D8%AC%20%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%86%D8%A9%20%D8%A7%D9%84%D9%85%D9%86%D9%88%D8%B1%D8%A9%20%D8%B7%D8%B1%D9%8A%D9%82%20%D8%B9%D8%AB%D9%85%D8%A7%D9%86%20%D8%A8%D9%86%20%D8%B9%D9%81%D8%A7%D9%86&t=m&z=15&ie=UTF8&iwloc=&output=embed"
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
                 allowFullScreen={false}
                 loading="lazy"
               />
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=%D8%AD%D8%B1%D8%A7%D8%AC+%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%86%D8%A9+%D8%A7%D9%84%D9%85%D9%86%D9%88%D8%B1%D8%A9+%D8%B7%D8%B1%D9%8A%D9%82+%D8%B9%D8%AB%D9%85%D8%A7%D9%86+%D8%A8%D9%86+%D8%B9%D9%81%D8%A7%D9%86"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-amber-900 hover:bg-amber-800 text-amber-100 text-xs font-bold py-2 px-4 text-center flex items-center justify-center gap-1.5 transition-colors border-t border-amber-700/50"
+              >
+                <MapPin className="w-3.5 h-3.5 text-amber-400" />
+                <span>{lang === 'ar' ? 'افتح الموقع مباشرة في خرائط جوجل' : 'Open Location in Google Maps'}</span>
+              </a>
             </div>
 
           </div>

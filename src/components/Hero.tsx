@@ -77,10 +77,10 @@ export const Hero: React.FC<HeroProps> = () => {
             <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-4">
               <a
                 href={`tel:${PHONE_NUMBER}`}
-                className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-black text-base sm:text-lg shadow-xl shadow-amber-600/20 hover:shadow-2xl transition-all duration-300 flex items-center justify-center gap-3 dir-ltr cursor-pointer"
+                className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-amber-600 hover:bg-amber-700 text-white font-black text-base sm:text-lg shadow-xl shadow-amber-600/20 hover:shadow-2xl transition-all duration-300 inline-flex items-center justify-center text-center gap-3 dir-ltr cursor-pointer"
               >
-                <Phone className="w-6 h-6 text-white animate-bounce" />
-                <span>{t.hero.btnCallNow}</span>
+                <Phone className="w-6 h-6 text-white animate-bounce shrink-0" />
+                <span className="text-center">{t.hero.btnCallNow}</span>
               </a>
 
               <a
@@ -100,7 +100,7 @@ export const Hero: React.FC<HeroProps> = () => {
           <div className="lg:col-span-5 relative">
             <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-white group">
               <img
-                src="https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1000&q=80"
+                src="/hero-furniture.webp"
                 alt="Buying Used Furniture in Medina"
                 className="w-full h-96 object-cover group-hover:scale-105 transition-transform duration-700"
                 referrerPolicy="no-referrer"

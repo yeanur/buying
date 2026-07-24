@@ -31,7 +31,7 @@ const DEFAULT_SITE_SETTINGS: SiteSettings = {
   instagramHandle: 'buysfurniture',
   instagramFollowers: '2,644',
   instagramPostsCount: '878',
-  developerCredit: 'Develop by Yeanur'
+  developerCredit: 'Crafted by Kodaru'
 };
 
 // Default Instagram Posts
@@ -138,6 +138,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         parsed.phoneNumber = DEFAULT_SITE_SETTINGS.phoneNumber;
         parsed.phoneInt = DEFAULT_SITE_SETTINGS.phoneInt;
         parsed.whatsappUrl = DEFAULT_SITE_SETTINGS.whatsappUrl;
+      }
+      if (parsed.developerCredit === 'Develop by Yeanur' || !parsed.developerCredit) {
+        parsed.developerCredit = DEFAULT_SITE_SETTINGS.developerCredit;
       }
       return {
         ...DEFAULT_SITE_SETTINGS,

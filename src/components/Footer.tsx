@@ -78,9 +78,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdminModal }) => {
               {t.footer.contactTitle}
             </h4>
             <div className="space-y-2.5 text-xs sm:text-sm text-amber-200/90 font-bold">
-              <a href={`tel:${PHONE_NUMBER}`} className="flex items-center gap-2 hover:text-amber-400 transition-colors dir-ltr justify-end">
-                <span>{PHONE_NUMBER}</span>
+              <a href={`tel:${PHONE_NUMBER}`} className="inline-flex items-center justify-center gap-2 hover:text-amber-400 transition-colors dir-ltr text-center">
                 <Phone className="w-4 h-4 text-amber-400 shrink-0" />
+                <span className="text-center">{PHONE_NUMBER}</span>
               </a>
 
               <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-emerald-400 transition-colors">
@@ -154,15 +154,22 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdminModal }) => {
         </div>
 
         {/* Bottom copyright */}
-        <div className="pt-6 text-center text-xs text-amber-300/80 font-medium flex flex-col sm:flex-row items-center justify-between gap-2 border-t border-amber-900/60 mt-4">
-          <p>{t.footer.rights}</p>
+        <div className="pt-6 text-center text-xs text-amber-300/80 font-medium flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-amber-900/60 mt-4">
+          <p className="text-center">{t.footer.rights}</p>
           <div className="flex items-center gap-3 flex-wrap justify-center">
-            <span className="text-amber-300 font-extrabold px-2.5 py-1 rounded-md bg-amber-900/80 border border-amber-700/50">
-              {siteSettings.developerCredit || 'Develop by Yeanur'}
-            </span>
+            <a
+              href="https://wa.me/8801630760258"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Contact Developer on WhatsApp (+8801630760258)"
+              dir="ltr"
+              className="text-amber-300 hover:text-white font-extrabold px-3.5 h-8 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-700/60 transition-all inline-flex items-center justify-center text-center leading-none text-xs shadow-sm"
+            >
+              <span className="leading-none text-center flex items-center justify-center">{siteSettings.developerCredit || 'Crafted by Kodaru'}</span>
+            </a>
 
             <span className="hidden sm:inline">•</span>
-            <span>{t.footer.guarantee}</span>
+            <span className="text-center">{t.footer.guarantee}</span>
           </div>
         </div>
 

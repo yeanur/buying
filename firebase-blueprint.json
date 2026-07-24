@@ -1,0 +1,32 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "Site Settings",
+      "description": "Global application configuration, contact numbers, and maintenance state",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "phoneInt": { "type": "string" },
+        "whatsappUrl": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "facebookUrl": { "type": "string" },
+        "youtubeUrl": { "type": "string" },
+        "xUrl": { "type": "string" },
+        "instagramUrl": { "type": "string" },
+        "instagramHandle": { "type": "string" },
+        "instagramFollowers": { "type": "string" },
+        "instagramPostsCount": { "type": "string" },
+        "developerCredit": { "type": "string" },
+        "isMaintenanceMode": { "type": "boolean" },
+        "maintenanceMessage": { "type": "string" }
+      }
+    }
+  },
+  "firestore": {
+    "/app_settings/{settingId}": {
+      "schema": "SiteSettings",
+      "description": "Stores global app settings and content collections"
+    }
+  }
+}

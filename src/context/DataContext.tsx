@@ -17,6 +17,8 @@ import {
   FAQ_ITEMS,
   TESTIMONIALS
 } from '../data/mockData';
+import { db, auth } from '../firebase';
+import { doc, onSnapshot, setDoc, getDocFromServer } from 'firebase/firestore';
 
 // Default initial site settings
 const DEFAULT_SITE_SETTINGS: SiteSettings = {
@@ -96,6 +98,51 @@ const DEFAULT_CLIENTS: ClientAccount[] = [
   }
 ];
 
+enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
+}
+
+interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId?: string | null;
+    email?: string | null;
+    emailVerified?: boolean | null;
+    isAnonymous?: boolean | null;
+    tenantId?: string | null;
+    providerInfo?: {
+      providerId?: string | null;
+      email?: string | null;
+    }[];
+  };
+}
+
+function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
+  const message = error instanceof Error ? error.message : String(error);
+  // Log as warning rather than breaking console error if Firestore permissions are restricted
+  console.warn(`[Firestore Notice] (${operationType} on ${path}):`, message);
+}
+
+// BroadcastChannel for instant local cross-tab / cross-window sync
+const broadcastChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('km_realtime_sync') : null;
+
+function broadcastUpdate(type: string, payload: any) {
+  if (broadcastChannel) {
+    try {
+      broadcastChannel.postMessage({ type, payload });
+    } catch (e) {
+      // ignore serialization errors
+    }
+  }
+}
+
 interface DataContextType {
   siteSettings: SiteSettings;
   services: ServiceCategory[];
@@ -136,19 +183,12 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [siteSettings, setSiteSettings] = useState<SiteSettings>(() => {
     const saved = localStorage.getItem('km_site_settings');
     if (saved) {
-      const parsed = JSON.parse(saved);
-      if (parsed.phoneNumber === '01630760258' || !parsed.phoneNumber) {
-        parsed.phoneNumber = DEFAULT_SITE_SETTINGS.phoneNumber;
-        parsed.phoneInt = DEFAULT_SITE_SETTINGS.phoneInt;
-        parsed.whatsappUrl = DEFAULT_SITE_SETTINGS.whatsappUrl;
+      try {
+        const parsed = JSON.parse(saved);
+        return { ...DEFAULT_SITE_SETTINGS, ...parsed };
+      } catch (e) {
+        // fallback
       }
-      if (parsed.developerCredit === 'Develop by Yeanur' || !parsed.developerCredit) {
-        parsed.developerCredit = DEFAULT_SITE_SETTINGS.developerCredit;
-      }
-      return {
-        ...DEFAULT_SITE_SETTINGS,
-        ...parsed
-      };
     }
     return DEFAULT_SITE_SETTINGS;
   });
@@ -183,31 +223,169 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return saved ? JSON.parse(saved) : null;
   });
 
-  // Save to localStorage whenever state changes
+  // 1. Test Firestore Connection on boot
   useEffect(() => {
-    localStorage.setItem('km_site_settings', JSON.stringify(siteSettings));
-  }, [siteSettings]);
+    async function testConnection() {
+      try {
+        await getDocFromServer(doc(db, 'test', 'connection'));
+      } catch (error) {
+        if (error instanceof Error && error.message.includes('the client is offline')) {
+          console.error('Please check your Firebase configuration.');
+        }
+      }
+    }
+    testConnection();
+  }, []);
 
+  // 2. Real-time Firestore Listeners (onSnapshot) for instant global cross-device synchronization
   useEffect(() => {
-    localStorage.setItem('km_services', JSON.stringify(services));
-  }, [services]);
+    const siteSettingsDocRef = doc(db, 'app_settings', 'site');
+    const unsubSite = onSnapshot(siteSettingsDocRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.data() as SiteSettings;
+        setSiteSettings((prev) => {
+          const updated = { ...prev, ...data };
+          localStorage.setItem('km_site_settings', JSON.stringify(updated));
+          return updated;
+        });
+      } else {
+        // Seed default site settings to Firestore if not exists yet
+        setDoc(siteSettingsDocRef, DEFAULT_SITE_SETTINGS, { merge: true }).catch((err) =>
+          handleFirestoreError(err, OperationType.WRITE, 'app_settings/site')
+        );
+      }
+    }, (error) => {
+      handleFirestoreError(error, OperationType.GET, 'app_settings/site');
+    });
 
+    const servicesDocRef = doc(db, 'app_settings', 'services');
+    const unsubServices = onSnapshot(servicesDocRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+        if (Array.isArray(data.items)) {
+          setServices(data.items);
+          localStorage.setItem('km_services', JSON.stringify(data.items));
+        }
+      } else {
+        setDoc(servicesDocRef, { items: SERVICE_CATEGORIES }, { merge: true }).catch((err) =>
+          handleFirestoreError(err, OperationType.WRITE, 'app_settings/services')
+        );
+      }
+    }, (error) => {
+      handleFirestoreError(error, OperationType.GET, 'app_settings/services');
+    });
+
+    const instagramDocRef = doc(db, 'app_settings', 'instagram');
+    const unsubInstagram = onSnapshot(instagramDocRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+        if (Array.isArray(data.items)) {
+          setInstagramPosts(data.items);
+          localStorage.setItem('km_instagram_posts', JSON.stringify(data.items));
+        }
+      } else {
+        setDoc(instagramDocRef, { items: DEFAULT_INSTAGRAM_POSTS }, { merge: true }).catch((err) =>
+          handleFirestoreError(err, OperationType.WRITE, 'app_settings/instagram')
+        );
+      }
+    }, (error) => {
+      handleFirestoreError(error, OperationType.GET, 'app_settings/instagram');
+    });
+
+    const faqsDocRef = doc(db, 'app_settings', 'faqs');
+    const unsubFaqs = onSnapshot(faqsDocRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+        if (Array.isArray(data.items)) {
+          setFaqs(data.items);
+          localStorage.setItem('km_faqs', JSON.stringify(data.items));
+        }
+      } else {
+        setDoc(faqsDocRef, { items: FAQ_ITEMS }, { merge: true }).catch((err) =>
+          handleFirestoreError(err, OperationType.WRITE, 'app_settings/faqs')
+        );
+      }
+    }, (error) => {
+      handleFirestoreError(error, OperationType.GET, 'app_settings/faqs');
+    });
+
+    const testimonialsDocRef = doc(db, 'app_settings', 'testimonials');
+    const unsubTestimonials = onSnapshot(testimonialsDocRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+        if (Array.isArray(data.items)) {
+          setTestimonials(data.items);
+          localStorage.setItem('km_testimonials', JSON.stringify(data.items));
+        }
+      } else {
+        setDoc(testimonialsDocRef, { items: TESTIMONIALS }, { merge: true }).catch((err) =>
+          handleFirestoreError(err, OperationType.WRITE, 'app_settings/testimonials')
+        );
+      }
+    }, (error) => {
+      handleFirestoreError(error, OperationType.GET, 'app_settings/testimonials');
+    });
+
+    const clientsDocRef = doc(db, 'app_settings', 'clients');
+    const unsubClients = onSnapshot(clientsDocRef, (snapshot) => {
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+        if (Array.isArray(data.items)) {
+          setClients(data.items);
+          localStorage.setItem('km_clients', JSON.stringify(data.items));
+        }
+      } else {
+        setDoc(clientsDocRef, { items: DEFAULT_CLIENTS }, { merge: true }).catch((err) =>
+          handleFirestoreError(err, OperationType.WRITE, 'app_settings/clients')
+        );
+      }
+    }, (error) => {
+      handleFirestoreError(error, OperationType.GET, 'app_settings/clients');
+    });
+
+    return () => {
+      unsubSite();
+      unsubServices();
+      unsubInstagram();
+      unsubFaqs();
+      unsubTestimonials();
+      unsubClients();
+    };
+  }, []);
+
+  // Real-time synchronization across browser tabs/windows
   useEffect(() => {
-    localStorage.setItem('km_instagram_posts', JSON.stringify(instagramPosts));
-  }, [instagramPosts]);
+    if (broadcastChannel) {
+      broadcastChannel.onmessage = (event) => {
+        const { type, payload } = event.data || {};
+        if (type === 'SYNC_SITE_SETTINGS') setSiteSettings(payload);
+        else if (type === 'SYNC_SERVICES') setServices(payload);
+        else if (type === 'SYNC_INSTAGRAM') setInstagramPosts(payload);
+        else if (type === 'SYNC_FAQS') setFaqs(payload);
+        else if (type === 'SYNC_TESTIMONIALS') setTestimonials(payload);
+        else if (type === 'SYNC_CLIENTS') setClients(payload);
+      };
+    }
 
-  useEffect(() => {
-    localStorage.setItem('km_faqs', JSON.stringify(faqs));
-  }, [faqs]);
+    const handleStorageChange = (e: StorageEvent) => {
+      if (!e.newValue) return;
+      try {
+        if (e.key === 'km_site_settings') setSiteSettings(JSON.parse(e.newValue));
+        else if (e.key === 'km_services') setServices(JSON.parse(e.newValue));
+        else if (e.key === 'km_instagram_posts') setInstagramPosts(JSON.parse(e.newValue));
+        else if (e.key === 'km_faqs') setFaqs(JSON.parse(e.newValue));
+        else if (e.key === 'km_testimonials') setTestimonials(JSON.parse(e.newValue));
+        else if (e.key === 'km_clients') setClients(JSON.parse(e.newValue));
+      } catch (_) {}
+    };
 
-  useEffect(() => {
-    localStorage.setItem('km_testimonials', JSON.stringify(testimonials));
-  }, [testimonials]);
+    window.addEventListener('storage', handleStorageChange);
+    return () => {
+      window.removeEventListener('storage', handleStorageChange);
+    };
+  }, []);
 
-  useEffect(() => {
-    localStorage.setItem('km_clients', JSON.stringify(clients));
-  }, [clients]);
-
+  // Save current login user locally
   useEffect(() => {
     if (currentUser) {
       localStorage.setItem('km_current_user', JSON.stringify(currentUser));
@@ -264,61 +442,174 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCurrentUser(null);
   };
 
+  // Helper to persist updates directly to Firestore, LocalStorage, and BroadcastChannel
+  const saveSiteSettingsToFirestore = async (newSettings: SiteSettings) => {
+    localStorage.setItem('km_site_settings', JSON.stringify(newSettings));
+    broadcastUpdate('SYNC_SITE_SETTINGS', newSettings);
+    try {
+      await setDoc(doc(db, 'app_settings', 'site'), newSettings, { merge: true });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, 'app_settings/site');
+    }
+  };
+
+  const saveServicesToFirestore = async (newItems: ServiceCategory[]) => {
+    localStorage.setItem('km_services', JSON.stringify(newItems));
+    broadcastUpdate('SYNC_SERVICES', newItems);
+    try {
+      await setDoc(doc(db, 'app_settings', 'services'), { items: newItems }, { merge: true });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, 'app_settings/services');
+    }
+  };
+
+  const saveInstagramToFirestore = async (newItems: InstagramPost[]) => {
+    localStorage.setItem('km_instagram_posts', JSON.stringify(newItems));
+    broadcastUpdate('SYNC_INSTAGRAM', newItems);
+    try {
+      await setDoc(doc(db, 'app_settings', 'instagram'), { items: newItems }, { merge: true });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, 'app_settings/instagram');
+    }
+  };
+
+  const saveFaqsToFirestore = async (newItems: FAQItem[]) => {
+    localStorage.setItem('km_faqs', JSON.stringify(newItems));
+    broadcastUpdate('SYNC_FAQS', newItems);
+    try {
+      await setDoc(doc(db, 'app_settings', 'faqs'), { items: newItems }, { merge: true });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, 'app_settings/faqs');
+    }
+  };
+
+  const saveTestimonialsToFirestore = async (newItems: Testimonial[]) => {
+    localStorage.setItem('km_testimonials', JSON.stringify(newItems));
+    broadcastUpdate('SYNC_TESTIMONIALS', newItems);
+    try {
+      await setDoc(doc(db, 'app_settings', 'testimonials'), { items: newItems }, { merge: true });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, 'app_settings/testimonials');
+    }
+  };
+
+  const saveClientsToFirestore = async (newItems: ClientAccount[]) => {
+    localStorage.setItem('km_clients', JSON.stringify(newItems));
+    broadcastUpdate('SYNC_CLIENTS', newItems);
+    try {
+      await setDoc(doc(db, 'app_settings', 'clients'), { items: newItems }, { merge: true });
+    } catch (err) {
+      handleFirestoreError(err, OperationType.WRITE, 'app_settings/clients');
+    }
+  };
+
   const updateSiteSettings = (settings: Partial<SiteSettings>) => {
-    setSiteSettings((prev) => ({ ...prev, ...settings }));
+    setSiteSettings((prev) => {
+      const updated = { ...prev, ...settings };
+      saveSiteSettingsToFirestore(updated);
+      return updated;
+    });
   };
 
   // Instagram CRUD
   const addInstagramPost = (post: Omit<InstagramPost, 'id'>) => {
     const newId = Date.now();
-    setInstagramPosts((prev) => [{ ...post, id: newId }, ...prev]);
+    setInstagramPosts((prev) => {
+      const updated = [{ ...post, id: newId }, ...prev];
+      saveInstagramToFirestore(updated);
+      return updated;
+    });
   };
 
   const updateInstagramPost = (post: InstagramPost) => {
-    setInstagramPosts((prev) => prev.map((p) => (p.id === post.id ? post : p)));
+    setInstagramPosts((prev) => {
+      const updated = prev.map((p) => (p.id === post.id ? post : p));
+      saveInstagramToFirestore(updated);
+      return updated;
+    });
   };
 
   const deleteInstagramPost = (id: number) => {
-    setInstagramPosts((prev) => prev.filter((p) => p.id !== id));
+    setInstagramPosts((prev) => {
+      const updated = prev.filter((p) => p.id !== id);
+      saveInstagramToFirestore(updated);
+      return updated;
+    });
   };
 
   // Services CRUD
   const addService = (service: ServiceCategory) => {
-    setServices((prev) => [...prev, service]);
+    setServices((prev) => {
+      const updated = [...prev, service];
+      saveServicesToFirestore(updated);
+      return updated;
+    });
   };
 
   const updateService = (service: ServiceCategory) => {
-    setServices((prev) => prev.map((s) => (s.id === service.id ? service : s)));
+    setServices((prev) => {
+      const updated = prev.map((s) => (s.id === service.id ? service : s));
+      saveServicesToFirestore(updated);
+      return updated;
+    });
   };
 
   const deleteService = (id: string) => {
-    setServices((prev) => prev.filter((s) => s.id !== id));
+    setServices((prev) => {
+      const updated = prev.filter((s) => s.id !== id);
+      saveServicesToFirestore(updated);
+      return updated;
+    });
   };
 
   // FAQ CRUD
   const addFAQ = (faq: FAQItem) => {
-    setFaqs((prev) => [...prev, faq]);
+    setFaqs((prev) => {
+      const updated = [...prev, faq];
+      saveFaqsToFirestore(updated);
+      return updated;
+    });
   };
 
   const updateFAQ = (index: number, faq: FAQItem) => {
-    setFaqs((prev) => prev.map((item, i) => (i === index ? faq : item)));
+    setFaqs((prev) => {
+      const updated = prev.map((item, i) => (i === index ? faq : item));
+      saveFaqsToFirestore(updated);
+      return updated;
+    });
   };
 
   const deleteFAQ = (index: number) => {
-    setFaqs((prev) => prev.filter((_, i) => i !== index));
+    setFaqs((prev) => {
+      const updated = prev.filter((_, i) => i !== index);
+      saveFaqsToFirestore(updated);
+      return updated;
+    });
   };
 
   // Testimonial CRUD
   const addTestimonial = (t: Testimonial) => {
-    setTestimonials((prev) => [t, ...prev]);
+    setTestimonials((prev) => {
+      const updated = [t, ...prev];
+      saveTestimonialsToFirestore(updated);
+      return updated;
+    });
   };
 
   const updateTestimonial = (t: Testimonial) => {
-    setTestimonials((prev) => prev.map((item) => (item.id === t.id ? t : item)));
+    setTestimonials((prev) => {
+      const updated = prev.map((item) => (item.id === t.id ? t : item));
+      saveTestimonialsToFirestore(updated);
+      return updated;
+    });
   };
 
   const deleteTestimonial = (id: string) => {
-    setTestimonials((prev) => prev.filter((item) => item.id !== id));
+    setTestimonials((prev) => {
+      const updated = prev.filter((item) => item.id !== id);
+      saveTestimonialsToFirestore(updated);
+      return updated;
+    });
   };
 
   // Client Management (Mother Panel)
@@ -328,15 +619,27 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       id: `client-${Date.now()}`,
       createdAt: new Date().toISOString().split('T')[0]
     };
-    setClients((prev) => [newClient, ...prev]);
+    setClients((prev) => {
+      const updated = [newClient, ...prev];
+      saveClientsToFirestore(updated);
+      return updated;
+    });
   };
 
   const updateClient = (client: ClientAccount) => {
-    setClients((prev) => prev.map((c) => (c.id === client.id ? client : c)));
+    setClients((prev) => {
+      const updated = prev.map((c) => (c.id === client.id ? client : c));
+      saveClientsToFirestore(updated);
+      return updated;
+    });
   };
 
   const deleteClient = (id: string) => {
-    setClients((prev) => prev.filter((c) => c.id !== id));
+    setClients((prev) => {
+      const updated = prev.filter((c) => c.id !== id);
+      saveClientsToFirestore(updated);
+      return updated;
+    });
   };
 
   const resetToDefaults = () => {
@@ -346,6 +649,12 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setFaqs(FAQ_ITEMS);
     setTestimonials(TESTIMONIALS);
     setClients(DEFAULT_CLIENTS);
+    saveSiteSettingsToFirestore(DEFAULT_SITE_SETTINGS);
+    saveServicesToFirestore(SERVICE_CATEGORIES);
+    saveInstagramToFirestore(DEFAULT_INSTAGRAM_POSTS);
+    saveFaqsToFirestore(FAQ_ITEMS);
+    saveTestimonialsToFirestore(TESTIMONIALS);
+    saveClientsToFirestore(DEFAULT_CLIENTS);
     localStorage.clear();
   };
 

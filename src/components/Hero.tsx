@@ -100,10 +100,16 @@ export const Hero: React.FC<HeroProps> = () => {
           <div className="lg:col-span-5 relative">
             <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-white group">
               <img
-                src="/hero-furniture.webp"
+                src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=82&fm=webp"
                 alt="Buying Used Furniture in Medina"
                 className="w-full h-96 object-cover group-hover:scale-105 transition-transform duration-700"
                 referrerPolicy="no-referrer"
+                onError={(e) => {
+                  const target = e.currentTarget as HTMLImageElement;
+                  if (target.src !== '/hero-furniture.webp') {
+                    target.src = '/hero-furniture.webp';
+                  }
+                }}
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent flex flex-col justify-end p-6 text-white">
                 <div className="flex items-center gap-1 text-amber-400 mb-2">

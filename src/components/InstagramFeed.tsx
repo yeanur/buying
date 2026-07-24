@@ -1,79 +1,18 @@
-import React, { useState } from 'react';
-import { Quote, Star, ThumbsUp, Instagram, Heart, MessageCircle, ExternalLink } from 'lucide-react';
+import React from 'react';
+import { ThumbsUp, Instagram, Heart, MessageCircle, ExternalLink } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../context/DataContext';
 
 export const InstagramFeed: React.FC = () => {
   const { lang } = useLanguage();
   const isAr = lang === 'ar';
-  const { siteSettings, instagramPosts, testimonials } = useData();
+  const { siteSettings, instagramPosts } = useData();
 
   const PHONE_NUMBER = siteSettings.phoneNumber;
   const WHATSAPP_URL = siteSettings.whatsappUrl;
 
-  const [activeTestimonialIndex, setActiveTestimonialIndex] = useState(0);
-
-  const activeTestimonial = testimonials[activeTestimonialIndex] || {
-    name: 'Amjad',
-    comment: 'Clear pricing, good appraisal and classy service.',
-    avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80',
-    district: 'sanfrt'
-  };
-
-
   return (
     <section className="bg-amber-50/30 border-y border-amber-200/60">
-      
-      {/* Top Dark Plum Testimonial Banner matching user's image */}
-      <div className="bg-[#482838] text-white py-12 px-4 sm:px-6 lg:px-8 text-center relative overflow-hidden">
-        <div className="max-w-4xl mx-auto flex flex-col items-center">
-          
-          {/* Orange Accent Quote Box */}
-          <div className="w-10 h-10 bg-[#e05e26] rounded-md flex items-center justify-center mb-6 shadow-md">
-            <Quote className="w-5 h-5 text-white fill-white" />
-          </div>
-
-          {/* Main Testimonial Statement */}
-          <p className="text-base sm:text-xl lg:text-2xl font-bold leading-relaxed max-w-3xl mb-6 text-slate-100 tracking-wide">
-            {activeTestimonial.comment}
-          </p>
-
-          {/* User Profile */}
-          <div className="flex flex-col items-center gap-1.5 mb-4">
-            <img
-              src={activeTestimonial.avatarUrl || 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80'}
-              alt={activeTestimonial.name}
-              className="w-12 h-12 rounded-full border-2 border-amber-400 object-cover shadow-md"
-              referrerPolicy="no-referrer"
-            />
-            <span className="font-bold text-sm text-amber-200">{activeTestimonial.name}</span>
-            <div className="flex items-center gap-1 text-amber-400 text-xs">
-              <div className="flex text-amber-400">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                ))}
-              </div>
-              <span className="text-amber-300/80 font-mono text-[11px] ms-1">{activeTestimonial.district || 'sanfrt'}</span>
-            </div>
-          </div>
-
-          {/* Pagination Indicators */}
-          <div className="flex items-center gap-2 mt-2">
-            {testimonials.map((_, idx) => (
-              <button
-                key={idx}
-                onClick={() => setActiveTestimonialIndex(idx)}
-                className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                  idx === activeTestimonialIndex ? 'w-8 bg-amber-400' : 'w-2 bg-white/30 hover:bg-white/60'
-                }`}
-                aria-label={`Testimonial ${idx + 1}`}
-              />
-            ))}
-          </div>
-
-        </div>
-      </div>
-
       {/* Instagram Post Preview Widget */}
       <div className="max-w-4xl mx-auto px-4 py-12 sm:px-6">
         

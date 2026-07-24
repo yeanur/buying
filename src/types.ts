@@ -65,6 +65,7 @@ export interface SiteSettings {
   phoneNumber: string;
   phoneInt: string;
   whatsappUrl: string;
+  logoUrl?: string;
   facebookUrl?: string;
   youtubeUrl?: string;
   xUrl?: string;
@@ -73,6 +74,8 @@ export interface SiteSettings {
   instagramFollowers: string;
   instagramPostsCount: string;
   developerCredit: string;
+  isMaintenanceMode?: boolean;
+  maintenanceMessage?: string;
 }
 
 export type UserRole = 'mother' | 'admin' | 'guest';

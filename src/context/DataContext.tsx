@@ -24,6 +24,7 @@ const DEFAULT_SITE_SETTINGS: SiteSettings = {
   phoneNumber: PHONE_NUMBER,
   phoneInt: PHONE_INT,
   whatsappUrl: WHATSAPP_URL,
+  logoUrl: '',
   facebookUrl: 'https://www.facebook.com/shiraalathath',
   youtubeUrl: 'https://www.youtube.com/@buysfurnitures',
   xUrl: 'https://x.com/furnituresbuy',
@@ -31,7 +32,9 @@ const DEFAULT_SITE_SETTINGS: SiteSettings = {
   instagramHandle: 'buysfurniture',
   instagramFollowers: '2,644',
   instagramPostsCount: '878',
-  developerCredit: 'Crafted by Kodaru'
+  developerCredit: 'Crafted by Kodaru',
+  isMaintenanceMode: false,
+  maintenanceMessage: 'الموقع قيد الصيانة حالياً لتقديم خدمة أفضل وميزات جديدة. سنعود قريباً!'
 };
 
 // Default Instagram Posts

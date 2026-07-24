@@ -20,10 +20,14 @@ import {
   Sparkles,
   ExternalLink,
   Eye,
-  EyeOff
+  EyeOff,
+  Wrench,
+  AlertTriangle,
+  Power
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { InstagramPost, ServiceCategory, FAQItem, Testimonial, ClientAccount } from '../../types';
+import { ImageInputControl } from './ImageInputControl';
 
 interface AdminPortalProps {
   isOpen: boolean;
@@ -108,7 +112,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
     name: '',
     comment: '',
     avatarUrl: '',
-    district: ''
+    district: '',
+    rating: 5
   });
 
   // FAQ Form
@@ -242,7 +247,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
     const newT: Testimonial = {
       id: testimonialForm.id || `testi-${Date.now()}`,
       name: testimonialForm.name,
-      rating: 5,
+      rating: testimonialForm.rating || 5,
       comment: testimonialForm.comment,
       avatarUrl: testimonialForm.avatarUrl || 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=150&q=80',
       district: testimonialForm.district || 'المدينة المنورة'
@@ -256,7 +261,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
       setShowAddTestimonial(false);
     }
 
-    setTestimonialForm({ id: '', name: '', comment: '', avatarUrl: '', district: '' });
+    setTestimonialForm({ id: '', name: '', comment: '', avatarUrl: '', district: '', rating: 5 });
   };
 
   const isMother = currentUser?.role === 'mother';
@@ -502,8 +507,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                 <div>
                   <div className="flex items-center justify-between mb-6 pb-3 border-b border-slate-100">
                     <div>
-                      <h3 className="text-lg font-bold text-slate-900">Site Contact & Global Info</h3>
-                      <p className="text-xs text-slate-500">Edit company details, phone numbers, WhatsApp, and developer credit</p>
+                      <h3 className="text-lg font-bold text-slate-900">Site Settings & System Control</h3>
+                      <p className="text-xs text-slate-500">Manage maintenance mode, company details, phone numbers, and WhatsApp</p>
                     </div>
                     {settingsSaved && (
                       <span className="text-xs font-bold bg-green-100 text-green-800 px-3 py-1 rounded-full animate-bounce">
@@ -512,7 +517,85 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                     )}
                   </div>
 
+                  {/* MAINTENANCE MODE CONTROL CARD */}
+                  <div className={`p-5 rounded-2xl border-2 transition-all mb-6 shadow-sm ${
+                    settingsForm.isMaintenanceMode 
+                      ? 'bg-amber-500/10 border-amber-500/60 ring-2 ring-amber-500/20' 
+                      : 'bg-slate-50 border-slate-200'
+                  }`}>
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
+                      <div className="flex items-center gap-3">
+                        <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
+                          settingsForm.isMaintenanceMode ? 'bg-amber-500 text-amber-950 animate-pulse shadow-md' : 'bg-slate-200 text-slate-700'
+                        }`}>
+                          <Wrench className="w-5 h-5" />
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h4 className="font-extrabold text-slate-900 text-base">Maintenance Mode (وضع الصيانة)</h4>
+                            <span className={`px-2.5 py-0.5 rounded-full text-xs font-black uppercase ${
+                              settingsForm.isMaintenanceMode ? 'bg-amber-500 text-amber-950 animate-bounce' : 'bg-green-100 text-green-800'
+                            }`}>
+                              {settingsForm.isMaintenanceMode ? '● Maintenance ON' : '✓ Live Normal Mode'}
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-500 mt-0.5">
+                            When ON, website visitors will see the maintenance page. Admins can still access the site and portal.
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Big Toggle Switch Button */}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const nextState = !settingsForm.isMaintenanceMode;
+                          const updated = { ...settingsForm, isMaintenanceMode: nextState };
+                          setSettingsForm(updated);
+                          updateSiteSettings(updated);
+                          setSettingsSaved(true);
+                          setTimeout(() => setSettingsSaved(false), 3000);
+                        }}
+                        className={`px-5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-md cursor-pointer shrink-0 ${
+                          settingsForm.isMaintenanceMode
+                            ? 'bg-amber-600 hover:bg-amber-700 text-white ring-2 ring-amber-400'
+                            : 'bg-slate-900 hover:bg-slate-800 text-white'
+                        }`}
+                      >
+                        <Power className="w-4 h-4" />
+                        <span>{settingsForm.isMaintenanceMode ? 'Turn OFF Maintenance' : 'Turn ON Maintenance'}</span>
+                      </button>
+                    </div>
+
+                    {/* Custom Maintenance Message Input */}
+                    <div className="pt-4 space-y-1.5">
+                      <label className="block text-xs font-bold text-slate-700">
+                        Custom Maintenance Notice Message (رسالة الصيانة للزوار)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={settingsForm.maintenanceMessage || ''}
+                        onChange={(e) => setSettingsForm({ ...settingsForm, maintenanceMessage: e.target.value })}
+                        placeholder="الموقع قيد الصيانة حالياً لتقديم خدمة أفضل وميزات جديدة. سنعود قريباً!"
+                        className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800 focus:outline-none focus:border-amber-500 bg-white"
+                      />
+                    </div>
+                  </div>
+
                   <form onSubmit={handleSaveSettings} className="space-y-5 max-w-2xl">
+                    {/* Company Logo Direct Upload & URL Control */}
+                    <ImageInputControl
+                      label="Company Brand Logo (شعار الشركة / المحل)"
+                      value={settingsForm.logoUrl || ''}
+                      onChange={(url) => setSettingsForm({ ...settingsForm, logoUrl: url })}
+                      recommendedText="300x300 بكسل (نسبة 1:1 مربع) | الحد الأقصى للملف: 1.5 ميجابايت"
+                      maxSizeBytes={1.5 * 1024 * 1024}
+                      minWidth={100}
+                      minHeight={100}
+                      allowedAspectRatio={{ min: 0.7, max: 1.4, label: 'نسبة أبعاد مربعة (1:1)' }}
+                      placeholder="https://images.unsplash.com/..."
+                    />
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-xs font-bold text-slate-700 mb-1">Company / Brand Name</label>
@@ -659,29 +742,30 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                         </button>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className="space-y-3">
                         <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1">Post Caption / Title</label>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Post Caption / Title (عنوان البوست)</label>
                           <input
                             type="text"
                             required
                             value={newPost.title}
                             onChange={(e) => setNewPost({ ...newPost, title: e.target.value })}
-                            placeholder="e.g. شراء مطابخ مستعملة بالمدينة"
+                            placeholder="e.g. شراء مطابخ مستعملة بالمدينة المنورة"
                             className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
                           />
                         </div>
-                        <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1">Photo Image URL</label>
-                          <input
-                            type="url"
-                            required
-                            value={newPost.imageUrl}
-                            onChange={(e) => setNewPost({ ...newPost, imageUrl: e.target.value })}
-                            placeholder="https://images.unsplash.com/..."
-                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
-                          />
-                        </div>
+
+                        <ImageInputControl
+                          label="Post Picture (صورة البوست)"
+                          value={newPost.imageUrl}
+                          onChange={(url) => setNewPost({ ...newPost, imageUrl: url })}
+                          recommendedText="800x800 بكسل أو 800x600 بكسل | الحد الأقصى للملف: 2.5 ميجابايت"
+                          maxSizeBytes={2.5 * 1024 * 1024}
+                          minWidth={250}
+                          minHeight={250}
+                          allowedAspectRatio={{ min: 0.8, max: 1.8, label: 'مربع أو عرضي' }}
+                          required
+                        />
                       </div>
 
                       <div className="flex justify-end gap-2 pt-2">
@@ -783,69 +867,71 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                         </button>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1">Service Title / Name</label>
-                          <input
-                            type="text"
-                            required
-                            value={serviceForm.title}
-                            onChange={(e) => setServiceForm({ ...serviceForm, title: e.target.value })}
-                            placeholder="e.g. شراء مطابخ ألمنيوم ومطاعم"
-                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1">Picture / Photo Image URL</label>
-                          <input
-                            type="url"
-                            required
-                            value={serviceForm.imageUrl}
-                            onChange={(e) => setServiceForm({ ...serviceForm, imageUrl: e.target.value })}
-                            placeholder="https://images.unsplash.com/..."
-                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1">Icon Style</label>
-                          <select
-                            value={serviceForm.icon}
-                            onChange={(e) => setServiceForm({ ...serviceForm, icon: e.target.value })}
-                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
-                          >
-                            <option value="Utensils">Kitchens (Utensils)</option>
-                            <option value="BedDouble">Bedrooms (BedDouble)</option>
-                            <option value="Wind">Air Conditioners (Wind)</option>
-                            <option value="Sofa">Sofas & Living Rooms (Sofa)</option>
-                            <option value="Hotel">Hotels & Furnished (Hotel)</option>
-                            <option value="Tv">Electronics & TVs (Tv)</option>
-                            <option value="Sparkles">General / Premium (Sparkles)</option>
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1">Features List (Comma Separated)</label>
-                          <input
-                            type="text"
-                            value={serviceForm.featuresText}
-                            onChange={(e) => setServiceForm({ ...serviceForm, featuresText: e.target.value })}
-                            placeholder="e.g. أعلى سعر, نقل مجاني, فك وتركيب"
-                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
-                          />
-                        </div>
-                      </div>
-
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">Short Description</label>
-                        <textarea
-                          rows={2}
-                          value={serviceForm.shortDesc}
-                          onChange={(e) => setServiceForm({ ...serviceForm, shortDesc: e.target.value })}
-                          placeholder="Brief description of what you buy in this category..."
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
+                      <div className="space-y-3">
+                        <ImageInputControl
+                          label="Service / Category Picture (صورة الخدمة / القسم)"
+                          value={serviceForm.imageUrl}
+                          onChange={(url) => setServiceForm({ ...serviceForm, imageUrl: url })}
+                          recommendedText="800x600 بكسل (نسبة 4:3) | الحد الأقصى للملف: 2.5 ميجابايت"
+                          maxSizeBytes={2.5 * 1024 * 1024}
+                          minWidth={300}
+                          minHeight={200}
+                          allowedAspectRatio={{ min: 1.1, max: 2.1, label: 'أفقي بعرض أكبر من الارتفاع (4:3 أو 16:9)' }}
+                          required
                         />
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block text-xs font-bold text-slate-700 mb-1">Service Title / Name (اسم الخدمة)</label>
+                            <input
+                              type="text"
+                              required
+                              value={serviceForm.title}
+                              onChange={(e) => setServiceForm({ ...serviceForm, title: e.target.value })}
+                              placeholder="e.g. شراء مطابخ ألمنيوم ومطاعم"
+                              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-bold text-slate-700 mb-1">Icon Style</label>
+                            <select
+                              value={serviceForm.icon}
+                              onChange={(e) => setServiceForm({ ...serviceForm, icon: e.target.value })}
+                              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                            >
+                              <option value="Utensils">Kitchens (Utensils)</option>
+                              <option value="BedDouble">Bedrooms (BedDouble)</option>
+                              <option value="Wind">Air Conditioners (Wind)</option>
+                              <option value="Sofa">Sofas & Living Rooms (Sofa)</option>
+                              <option value="Hotel">Hotels & Furnished (Hotel)</option>
+                              <option value="Tv">Electronics & TVs (Tv)</option>
+                              <option value="Sparkles">General / Premium (Sparkles)</option>
+                            </select>
+                          </div>
+
+                          <div className="sm:col-span-2">
+                            <label className="block text-xs font-bold text-slate-700 mb-1">Features List (Comma Separated)</label>
+                            <input
+                              type="text"
+                              value={serviceForm.featuresText}
+                              onChange={(e) => setServiceForm({ ...serviceForm, featuresText: e.target.value })}
+                              placeholder="e.g. أعلى سعر, نقل مجاني, فك وتركيب"
+                              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Short Description</label>
+                          <textarea
+                            rows={2}
+                            value={serviceForm.shortDesc}
+                            onChange={(e) => setServiceForm({ ...serviceForm, shortDesc: e.target.value })}
+                            placeholder="Brief description of what you buy in this category..."
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
+                          />
+                        </div>
                       </div>
 
                       <div className="flex justify-end gap-2 pt-1">
@@ -938,7 +1024,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                     <button
                       onClick={() => {
                         setEditingTestimonial(null);
-                        setTestimonialForm({ id: '', name: '', comment: '', avatarUrl: '', district: 'المدينة المنورة' });
+                        setTestimonialForm({ id: '', name: '', comment: '', avatarUrl: '', district: 'المدينة المنورة', rating: 5 });
                         setShowAddTestimonial(true);
                       }}
                       className="px-4 py-2 bg-amber-600 text-white text-xs font-extrabold rounded-xl flex items-center gap-1.5 shadow-sm hover:bg-amber-700 cursor-pointer"
@@ -982,13 +1068,32 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                           onChange={(e) => setTestimonialForm({ ...testimonialForm, district: e.target.value })}
                           className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
                         />
-                        <input
-                          type="url"
-                          placeholder="Avatar Image URL (Optional)"
-                          value={testimonialForm.avatarUrl}
-                          onChange={(e) => setTestimonialForm({ ...testimonialForm, avatarUrl: e.target.value })}
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold sm:col-span-2"
-                        />
+                        <div className="sm:col-span-2">
+                          <ImageInputControl
+                            label="Client Avatar Photo (صورة العميل الشخصية)"
+                            value={testimonialForm.avatarUrl}
+                            onChange={(url) => setTestimonialForm({ ...testimonialForm, avatarUrl: url })}
+                            recommendedText="200x200 بكسل (مربع 1:1) | الحد الأقصى للملف: 1.5 ميجابايت"
+                            maxSizeBytes={1.5 * 1024 * 1024}
+                            minWidth={80}
+                            minHeight={80}
+                            allowedAspectRatio={{ min: 0.7, max: 1.4, label: 'مربع (1:1)' }}
+                          />
+                        </div>
+                        <div className="flex items-center gap-2 sm:col-span-2">
+                          <label className="text-xs font-bold text-slate-700">Rating Stars:</label>
+                          <select
+                            value={testimonialForm.rating}
+                            onChange={(e) => setTestimonialForm({ ...testimonialForm, rating: Number(e.target.value) })}
+                            className="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white"
+                          >
+                            <option value={5}>⭐⭐⭐⭐⭐ (5 Stars)</option>
+                            <option value={4}>⭐⭐⭐⭐ (4 Stars)</option>
+                            <option value={3}>⭐⭐⭐ (3 Stars)</option>
+                            <option value={2}>⭐⭐ (2 Stars)</option>
+                            <option value={1}>⭐ (1 Star)</option>
+                          </select>
+                        </div>
                       </div>
 
                       <textarea
@@ -1041,7 +1146,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                                 name: t.name,
                                 comment: t.comment,
                                 avatarUrl: t.avatarUrl || '',
-                                district: t.district || ''
+                                district: t.district || '',
+                                rating: t.rating || 5
                               });
                               setShowAddTestimonial(false);
                             }}

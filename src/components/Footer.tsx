@@ -23,9 +23,18 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdminModal }) => {
           {/* Brand Info */}
           <div className="lg:col-span-4 space-y-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-500 text-amber-950 font-black text-lg flex items-center justify-center shrink-0">
-                {lang === 'ar' ? 'أثاث' : 'Furn'}
-              </div>
+              {siteSettings.logoUrl ? (
+                <img
+                  src={siteSettings.logoUrl}
+                  alt={siteSettings.companyName || 'Logo'}
+                  className="w-10 h-10 rounded-xl object-cover shadow-md border border-amber-400/40 shrink-0 bg-white"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <div className="w-10 h-10 rounded-xl bg-amber-500 text-amber-950 font-black text-lg flex items-center justify-center shrink-0">
+                  {lang === 'ar' ? 'أثاث' : 'Furn'}
+                </div>
+              )}
               <span className="font-extrabold text-lg text-white">
                 {siteSettings.companyName || t.header.brandName}
               </span>

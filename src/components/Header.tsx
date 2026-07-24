@@ -72,9 +72,18 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAdminModal }) => {
           
           {/* Logo / Brand Name */}
           <a href="#" className="flex items-center gap-3 group">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-700 via-amber-600 to-amber-500 flex items-center justify-center text-white font-black text-xl shadow-md group-hover:scale-105 transition-transform duration-300 border border-amber-300/40 shrink-0">
-              {lang === 'ar' ? 'أثاث' : 'Furniture'}
-            </div>
+            {siteSettings.logoUrl ? (
+              <img
+                src={siteSettings.logoUrl}
+                alt={siteSettings.companyName || 'Logo'}
+                className="w-12 h-12 rounded-2xl object-cover shadow-md border border-amber-300/40 shrink-0 group-hover:scale-105 transition-transform duration-300 bg-white"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-700 via-amber-600 to-amber-500 flex items-center justify-center text-white font-black text-xl shadow-md group-hover:scale-105 transition-transform duration-300 border border-amber-300/40 shrink-0">
+                {lang === 'ar' ? 'أثاث' : 'Furniture'}
+              </div>
+            )}
             <div className="flex flex-col">
               <span className="font-extrabold text-base sm:text-lg text-amber-950 tracking-tight leading-snug group-hover:text-amber-700 transition-colors">
                 {siteSettings.companyName || t.header.brandName}

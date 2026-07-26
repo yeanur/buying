@@ -97,11 +97,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
   const [serviceForm, setServiceForm] = useState({
     id: '',
     title: '',
-    icon: 'Utensils',
+    icon: 'Wind',
     shortDesc: '',
     detailedDesc: '',
+    fullDesc: '',
+    middleText: '',
+    concludingText: '',
     imageUrl: '',
-    featuresText: ''
+    featuresText: '',
+    itemsListText: '',
+    numberedPointsText: '',
+    galleryImagesText: ''
   });
 
   // Testimonials Form State
@@ -208,17 +214,35 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
       ? serviceForm.featuresText.split(',').map((f) => f.trim()).filter(Boolean)
       : ['شراء فوري', 'دفع كاش', 'نقل مجاني'];
 
+    const itemsArray = serviceForm.itemsListText
+      ? serviceForm.itemsListText.split(',').map((i) => i.trim()).filter(Boolean)
+      : (editingService?.itemsList || ['معاينة وفك مجاني', 'دفع كاش فوري', 'نقل بدون رسوم']);
+
+    const numberedArray = serviceForm.numberedPointsText
+      ? serviceForm.numberedPointsText.split('\n').map((p) => p.trim()).filter(Boolean)
+      : (editingService?.numberedPoints || []);
+
+    const galleryArray = serviceForm.galleryImagesText
+      ? serviceForm.galleryImagesText.split(',').map((g) => g.trim()).filter(Boolean)
+      : (editingService?.galleryImages || [serviceForm.imageUrl]);
+
+    const fullDescription = serviceForm.fullDesc || serviceForm.detailedDesc || serviceForm.shortDesc || serviceForm.title;
+
     const newService: ServiceCategory = {
       id: serviceForm.id || `srv-${Date.now()}`,
       title: serviceForm.title,
-      iconName: serviceForm.icon || 'Utensils',
-      icon: serviceForm.icon || 'Utensils',
+      iconName: serviceForm.icon || 'Wind',
+      icon: serviceForm.icon || 'Wind',
       shortDesc: serviceForm.shortDesc || serviceForm.title,
-      fullDesc: serviceForm.detailedDesc || serviceForm.shortDesc || serviceForm.title,
-      detailedDesc: serviceForm.detailedDesc || serviceForm.title,
+      fullDesc: fullDescription,
+      detailedDesc: fullDescription,
+      middleText: serviceForm.middleText,
+      concludingText: serviceForm.concludingText,
+      numberedPoints: numberedArray,
+      galleryImages: galleryArray,
       imageUrl: serviceForm.imageUrl,
       features: featuresArray,
-      itemsList: ['شراء فوري مع التثمين العادل', 'معاينة وفك مجاني', 'دفع كاش فوري']
+      itemsList: itemsArray
     };
 
     if (editingService) {
@@ -232,11 +256,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
     setServiceForm({
       id: '',
       title: '',
-      icon: 'Utensils',
+      icon: 'Wind',
       shortDesc: '',
       detailedDesc: '',
+      fullDesc: '',
+      middleText: '',
+      concludingText: '',
       imageUrl: '',
-      featuresText: ''
+      featuresText: '',
+      itemsListText: '',
+      numberedPointsText: '',
+      galleryImagesText: ''
     });
   };
 
@@ -833,11 +863,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                         setServiceForm({
                           id: '',
                           title: '',
-                          icon: 'Utensils',
+                          icon: 'Wind',
                           shortDesc: '',
                           detailedDesc: '',
+                          fullDesc: '',
                           imageUrl: '',
-                          featuresText: 'شراء فوري, دفع كاش, نقل مجاني'
+                          featuresText: 'شراء فوري, دفع كاش, نقل مجاني',
+                          itemsListText: 'معاينة وفك مجاني, دفع كاش فوري'
                         });
                         setShowAddService(true);
                       }}
@@ -882,54 +914,121 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                           <div>
-                            <label className="block text-xs font-bold text-slate-700 mb-1">Service Title / Name (اسم الخدمة)</label>
+                            <label className="block text-xs font-bold text-slate-700 mb-1">Category Title / Name (عنوان القسم)</label>
                             <input
                               type="text"
                               required
                               value={serviceForm.title}
                               onChange={(e) => setServiceForm({ ...serviceForm, title: e.target.value })}
-                              placeholder="e.g. شراء مطابخ ألمنيوم ومطاعم"
+                              placeholder="e.g. شراء مطابخ مستعملة بالمدينة المنورة"
                               className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-xs font-bold text-slate-700 mb-1">Icon Style</label>
+                            <label className="block text-xs font-bold text-slate-700 mb-1">Icon Style (نمط الأيقونة)</label>
                             <select
                               value={serviceForm.icon}
                               onChange={(e) => setServiceForm({ ...serviceForm, icon: e.target.value })}
                               className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
                             >
-                              <option value="Utensils">Kitchens (Utensils)</option>
-                              <option value="BedDouble">Bedrooms (BedDouble)</option>
                               <option value="Wind">Air Conditioners (Wind)</option>
+                              <option value="BedDouble">Bedrooms (BedDouble)</option>
+                              <option value="ChefHat">Kitchens (ChefHat)</option>
                               <option value="Sofa">Sofas & Living Rooms (Sofa)</option>
                               <option value="Hotel">Hotels & Furnished (Hotel)</option>
                               <option value="Tv">Electronics & TVs (Tv)</option>
+                              <option value="Utensils">Kitchens / Utensils</option>
                               <option value="Sparkles">General / Premium (Sparkles)</option>
                             </select>
                           </div>
 
-                          <div className="sm:col-span-2">
-                            <label className="block text-xs font-bold text-slate-700 mb-1">Features List (Comma Separated)</label>
+                          <div>
+                            <label className="block text-xs font-bold text-slate-700 mb-1">Features List (المميزات الرئيسية - مفصولة بفواصل)</label>
                             <input
                               type="text"
                               value={serviceForm.featuresText}
                               onChange={(e) => setServiceForm({ ...serviceForm, featuresText: e.target.value })}
-                              placeholder="e.g. أعلى سعر, نقل مجاني, فك وتركيب"
+                              placeholder="e.g. أعلى سعر, نقل مجاني, فك احترافي"
+                              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-xs font-bold text-slate-700 mb-1">Included Items List (الأصناف المشمولة - مفصولة بفواصل)</label>
+                            <input
+                              type="text"
+                              value={serviceForm.itemsListText}
+                              onChange={(e) => setServiceForm({ ...serviceForm, itemsListText: e.target.value })}
+                              placeholder="e.g. مكيفات اسبلت, مكيفات شباك, تكييف مركزي"
                               className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
                             />
                           </div>
                         </div>
 
                         <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1">Short Description</label>
-                          <textarea
-                            rows={2}
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Short Description (الوصف القصير)</label>
+                          <input
+                            type="text"
                             value={serviceForm.shortDesc}
                             onChange={(e) => setServiceForm({ ...serviceForm, shortDesc: e.target.value })}
-                            placeholder="Brief description of what you buy in this category..."
+                            placeholder="وصف مختصر للقسم..."
                             className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Full Article Intro Description (الوصف والمقال التعريفي الأول)</label>
+                          <textarea
+                            rows={3}
+                            value={serviceForm.fullDesc || serviceForm.detailedDesc}
+                            onChange={(e) => setServiceForm({ ...serviceForm, fullDesc: e.target.value, detailedDesc: e.target.value })}
+                            placeholder="أكتب فقرة تعريفية شام للخدمة والأثاث المستعمل المراد شراؤه..."
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold leading-relaxed"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Numbered Points List (النقاط المرقّمة - كل نقطة في سطر جديد)</label>
+                          <textarea
+                            rows={4}
+                            value={serviceForm.numberedPointsText}
+                            onChange={(e) => setServiceForm({ ...serviceForm, numberedPointsText: e.target.value })}
+                            placeholder="1. نشتري المكيفات بكل أنواعها&#10;2. شراء غرف النوم الكلاسيك والمودرن&#10;3. شراء الأجهزة الكهربائية وسكراب..."
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold leading-relaxed"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Middle Text / Price Guarantee Paragraph (فقرة الضمان والتثمين العادل)</label>
+                          <textarea
+                            rows={2}
+                            value={serviceForm.middleText}
+                            onChange={(e) => setServiceForm({ ...serviceForm, middleText: e.target.value })}
+                            placeholder="فقرة التثمين والأسعار العادلة وتجنب بخس أثاث العميل..."
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold leading-relaxed"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Gallery Images URLs (روابط الصور المرفقة في المقال - مفصولة بفواصل)</label>
+                          <input
+                            type="text"
+                            value={serviceForm.galleryImagesText}
+                            onChange={(e) => setServiceForm({ ...serviceForm, galleryImagesText: e.target.value })}
+                            placeholder="https://images.unsplash.com/photo-1..., https://images.unsplash.com/photo-2..."
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Concluding Text / Coverage Paragraph (فقرة الخاتمة والتغطية والأحياء)</label>
+                          <textarea
+                            rows={2}
+                            value={serviceForm.concludingText}
+                            onChange={(e) => setServiceForm({ ...serviceForm, concludingText: e.target.value })}
+                            placeholder="فقرة الخاتمة والنقل المجاني لكافة أحياء المدينة المنورة..."
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold leading-relaxed"
                           />
                         </div>
                       </div>
@@ -963,7 +1062,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                           <img src={srv.imageUrl} alt={srv.title} className="w-20 h-20 rounded-xl object-cover shrink-0 border border-slate-300 shadow-sm" />
                           <div>
                             <h4 className="text-sm font-extrabold text-slate-900">{srv.title}</h4>
-                            <p className="text-xs text-slate-600 mt-1 line-clamp-2">{srv.shortDesc}</p>
+                            <p className="text-xs text-slate-700 mt-1 line-clamp-2">{srv.fullDesc || srv.detailedDesc || srv.shortDesc}</p>
                             <div className="flex flex-wrap gap-1 mt-2">
                               {srv.features?.map((f, idx) => (
                                 <span key={idx} className="text-[10px] bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-md">
@@ -981,18 +1080,24 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                               setServiceForm({
                                 id: srv.id,
                                 title: srv.title,
-                                icon: srv.icon || 'Utensils',
-                                shortDesc: srv.shortDesc,
-                                detailedDesc: srv.detailedDesc,
-                                imageUrl: srv.imageUrl,
-                                featuresText: srv.features ? srv.features.join(', ') : ''
+                                icon: srv.icon || srv.iconName || 'Wind',
+                                shortDesc: srv.shortDesc || '',
+                                detailedDesc: srv.detailedDesc || '',
+                                fullDesc: srv.fullDesc || srv.detailedDesc || '',
+                                middleText: srv.middleText || '',
+                                concludingText: srv.concludingText || '',
+                                imageUrl: srv.imageUrl || '',
+                                featuresText: srv.features ? srv.features.join(', ') : '',
+                                itemsListText: srv.itemsList ? srv.itemsList.join(', ') : '',
+                                numberedPointsText: srv.numberedPoints ? srv.numberedPoints.join('\n') : '',
+                                galleryImagesText: srv.galleryImages ? srv.galleryImages.join(', ') : ''
                               });
                               setShowAddService(false);
                             }}
                             className="px-3 py-1.5 bg-amber-100 text-amber-900 hover:bg-amber-200 rounded-lg text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
-                            <span>Edit Service & Picture</span>
+                            <span>Edit Category & Picture</span>
                           </button>
 
                           <button

@@ -4,6 +4,10 @@ export interface ServiceCategory {
   shortDesc: string;
   fullDesc?: string;
   detailedDesc?: string;
+  middleText?: string;
+  concludingText?: string;
+  galleryImages?: string[];
+  numberedPoints?: string[];
   iconName: string;
   icon?: string;
   imageUrl: string;

@@ -29,6 +29,7 @@ import {
 import { useData } from '../../context/DataContext';
 import { InstagramPost, ServiceCategory, FAQItem, Testimonial, ClientAccount } from '../../types';
 import { ImageInputControl } from './ImageInputControl';
+import { compressImage } from '../../utils/imageCompressor';
 
 interface AdminPortalProps {
   isOpen: boolean;
@@ -1071,14 +1072,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                                     const reader = new FileReader();
                                     reader.onload = (event) => {
                                       const res = event.target?.result as string;
-                                      if (res) newUrls.push(res);
-                                      readCount++;
-                                      if (readCount === files.length) {
-                                        const combined = [...currentList, ...newUrls];
-                                        setServiceForm({
-                                          ...serviceForm,
-                                          galleryImagesText: combined.join(', ')
+                                      if (res) {
+                                        compressImage(res, 1000, 1000, 0.75).then((compressed) => {
+                                          newUrls.push(compressed);
+                                          readCount++;
+                                          if (readCount === files.length) {
+                                            const combined = [...currentList, ...newUrls];
+                                            setServiceForm({
+                                              ...serviceForm,
+                                              galleryImagesText: combined.join(', ')
+                                            });
+                                          }
                                         });
+                                      } else {
+                                        readCount++;
                                       }
                                     };
                                     reader.readAsDataURL(file);

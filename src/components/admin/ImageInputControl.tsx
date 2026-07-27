@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Upload, Link as LinkIcon, AlertCircle, Image as ImageIcon, X, CheckCircle2 } from 'lucide-react';
+import { compressImage } from '../../utils/imageCompressor';
 
 interface AllowedAspectRatio {
   min: number;
@@ -79,7 +80,9 @@ export const ImageInputControl: React.FC<ImageInputControlProps> = ({
         }
 
         setError(null);
-        onChange(dataUrl);
+        compressImage(dataUrl, 1000, 1000, 0.75).then((compressed) => {
+          onChange(compressed);
+        });
       };
       img.onerror = () => {
         setError('❌ ملف الصورة غير صالحة أو معطوب.');

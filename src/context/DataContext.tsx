@@ -241,6 +241,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     const siteSettingsDocRef = doc(db, 'app_settings', 'site');
     const unsubSite = onSnapshot(siteSettingsDocRef, (snapshot) => {
+      if (snapshot.metadata.hasPendingWrites) return;
       if (snapshot.exists()) {
         const data = snapshot.data() as SiteSettings;
         setSiteSettings((prev) => {
@@ -260,6 +261,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const servicesDocRef = doc(db, 'app_settings', 'services');
     const unsubServices = onSnapshot(servicesDocRef, (snapshot) => {
+      if (snapshot.metadata.hasPendingWrites) return;
       if (snapshot.exists()) {
         const data = snapshot.data();
         if (Array.isArray(data.items)) {

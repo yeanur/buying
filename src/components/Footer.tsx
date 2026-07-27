@@ -147,7 +147,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdminModal }) => {
               </a>
 
               <a
-                href={siteSettings.instagramUrl || `https://www.instagram.com/${siteSettings.instagramHandle || 'buysfurniture'}/`}
+                href={siteSettings.instagramHandle
+                  ? `https://www.instagram.com/${siteSettings.instagramHandle.replace('@', '').trim()}/`
+                  : (siteSettings.instagramUrl || 'https://www.instagram.com/')}
                 target="_blank"
                 rel="noopener noreferrer"
                 title="Instagram"

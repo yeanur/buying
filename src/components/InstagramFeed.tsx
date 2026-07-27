@@ -9,10 +9,12 @@ export const InstagramFeed: React.FC = () => {
   const { siteSettings, instagramPosts } = useData();
 
   const PHONE_NUMBER = siteSettings.phoneNumber;
-  const handleClean = siteSettings.instagramHandle ? siteSettings.instagramHandle.replace('@', '').trim() : 'buysfurniture';
-  const INSTAGRAM_URL = siteSettings.instagramUrl && siteSettings.instagramUrl.trim() !== ''
-    ? siteSettings.instagramUrl
-    : `https://www.instagram.com/${handleClean}/`;
+  const handleClean = siteSettings.instagramHandle ? siteSettings.instagramHandle.replace('@', '').trim() : '';
+  const INSTAGRAM_URL = handleClean
+    ? `https://www.instagram.com/${handleClean}/`
+    : (siteSettings.instagramUrl && siteSettings.instagramUrl.trim() !== ''
+        ? siteSettings.instagramUrl
+        : 'https://www.instagram.com/');
 
   return (
     <section className="bg-amber-50/30 border-y border-amber-200/60">

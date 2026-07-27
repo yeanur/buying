@@ -656,7 +656,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                         <input
                           type="text"
                           value={settingsForm.instagramHandle}
-                          onChange={(e) => setSettingsForm({ ...settingsForm, instagramHandle: e.target.value })}
+                          onChange={(e) => {
+                            const handle = e.target.value;
+                            const clean = handle.replace('@', '').trim();
+                            setSettingsForm({
+                              ...settingsForm,
+                              instagramHandle: handle,
+                              instagramUrl: clean ? `https://www.instagram.com/${clean}/` : settingsForm.instagramUrl
+                            });
+                          }}
+                          placeholder="e.g. buysfurniture"
                           className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-500"
                         />
                       </div>

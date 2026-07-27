@@ -23,7 +23,8 @@ import {
   EyeOff,
   Wrench,
   AlertTriangle,
-  Power
+  Power,
+  Upload
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { InstagramPost, ServiceCategory, FAQItem, Testimonial, ClientAccount } from '../../types';
@@ -967,42 +968,61 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                         </div>
 
                         <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1">Short Description (الوصف القصير)</label>
+                          <label className="block text-xs font-black text-slate-800 mb-1">
+                            📝 Short Description (الوصف القصير - সংক্ষেপ বিবরণ)
+                          </label>
                           <input
                             type="text"
                             value={serviceForm.shortDesc}
                             onChange={(e) => setServiceForm({ ...serviceForm, shortDesc: e.target.value })}
-                            placeholder="وصف مختصر للقسم..."
+                            placeholder="وصف مختصر للقسم يظهر تحت العنوان..."
                             className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
                           />
                         </div>
 
-                        <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1">Full Article Intro Description (الوصف والمقال التعريفي الأول)</label>
+                        {/* FULL DESCRIPTION SECTION - HIGHLIGHTED CLEARLY */}
+                        <div className="p-4 bg-amber-100/70 border-2 border-amber-400 rounded-2xl space-y-1.5 shadow-sm">
+                          <div className="flex items-center justify-between">
+                            <label className="block text-xs font-black text-amber-950 flex items-center gap-1.5">
+                              <span className="text-base">📄</span>
+                              <span>FULL DESCRIPTION / ARTICLE (الوصف والشارح الكامل - এখানে আপনার সম্পূর্ণ ডেসক্রিপশন লিখুন)</span>
+                            </label>
+                            <span className="px-2.5 py-0.5 rounded-full bg-amber-600 text-white font-black text-[10px]">
+                              ★ FULL DESCRIPTION
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-amber-900 font-bold">
+                            هذا هو المكان المخصص لكتابة المقال والوصف الكامل للشراء والتثمين (Full Description Box)
+                          </p>
                           <textarea
-                            rows={3}
+                            rows={6}
                             value={serviceForm.fullDesc || serviceForm.detailedDesc}
                             onChange={(e) => setServiceForm({ ...serviceForm, fullDesc: e.target.value, detailedDesc: e.target.value })}
-                            placeholder="أكتب فقرة تعريفية شام للخدمة والأثاث المستعمل المراد شراؤه..."
-                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold leading-relaxed"
+                            placeholder="أكتب فقرة والمقال التفصيلي الشامل هنا (Write your full article / description here)..."
+                            className="w-full px-3.5 py-2.5 rounded-xl border-2 border-amber-300 text-xs font-bold text-slate-900 leading-relaxed bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1">Numbered Points List (النقاط المرقّمة - كل نقطة في سطر جديد)</label>
+                          <label className="block text-xs font-black text-slate-800 mb-1">
+                            📊 Structured Table Rows / Numbered Points (جدول الأصناف المشمولة - كل نقطة في سطر)
+                          </label>
+                          <p className="text-[11px] text-slate-500 mb-1 font-medium">Write title and details separated by hyphen (-) on each line to form the table.</p>
                           <textarea
                             rows={4}
                             value={serviceForm.numberedPointsText}
                             onChange={(e) => setServiceForm({ ...serviceForm, numberedPointsText: e.target.value })}
-                            placeholder="1. نشتري المكيفات بكل أنواعها&#10;2. شراء غرف النوم الكلاسيك والمودرن&#10;3. شراء الأجهزة الكهربائية وسكراب..."
+                            placeholder="1. نشتري المكيفات بكل أنواعها - معاينة وفك مجاني بالمدينة&#10;2. شراء غرف النوم الكلاسيك والمودرن - بأعلى أسعار السوق..."
                             className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold leading-relaxed"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1">Middle Text / Price Guarantee Paragraph (فقرة الضمان والتثمين العادل)</label>
+                          <label className="block text-xs font-black text-slate-800 mb-1">
+                            💡 Middle Callout Box / Guarantee Paragraph (فقرة الضمان والتثمين العادل)
+                          </label>
                           <textarea
-                            rows={2}
+                            rows={3}
                             value={serviceForm.middleText}
                             onChange={(e) => setServiceForm({ ...serviceForm, middleText: e.target.value })}
                             placeholder="فقرة التثمين والأسعار العادلة وتجنب بخس أثاث العميل..."
@@ -1010,21 +1030,128 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                           />
                         </div>
 
-                        <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1">Gallery Images URLs (روابط الصور المرفقة في المقال - مفصولة بفواصل)</label>
-                          <input
-                            type="text"
-                            value={serviceForm.galleryImagesText}
-                            onChange={(e) => setServiceForm({ ...serviceForm, galleryImagesText: e.target.value })}
-                            placeholder="https://images.unsplash.com/photo-1..., https://images.unsplash.com/photo-2..."
-                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
-                          />
+                        {/* ADDITIONAL GALLERY IMAGES MANAGER WITH DIRECT FILE UPLOAD */}
+                        <div className="p-4 bg-slate-100/90 border-2 border-slate-300 rounded-2xl space-y-3">
+                          <div className="flex items-center justify-between flex-wrap gap-2">
+                            <div>
+                              <label className="block text-xs font-black text-slate-900 flex items-center gap-1.5">
+                                <Image className="w-4 h-4 text-amber-600" />
+                                <span>🖼️ GALLERY IMAGES (معرض صور المقال والوصف - সরাসরি ফটো আপলোড)</span>
+                              </label>
+                              <p className="text-[11px] text-slate-600 font-bold mt-0.5">
+                                يمكنك رفع صور مباشرة من موبايلك أو جهازك لإضافتها مع وصف الخدمة والمقال (يمكنك اختيار أكثر من صورة معاً)
+                              </p>
+                            </div>
+
+                            {/* DIRECT FILE UPLOAD BUTTON */}
+                            <label className="cursor-pointer px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs shadow-md flex items-center gap-2 transition-all">
+                              <Upload className="w-4 h-4" />
+                              <span>📸 رفع صور من الجهاز (Direct Upload)</span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                multiple
+                                className="hidden"
+                                onChange={(e) => {
+                                  const files = e.target.files;
+                                  if (!files || files.length === 0) return;
+
+                                  const currentList = serviceForm.galleryImagesText
+                                    ? serviceForm.galleryImagesText.split(',').map((u) => u.trim()).filter(Boolean)
+                                    : [];
+
+                                  const newUrls: string[] = [];
+                                  let readCount = 0;
+
+                                  Array.from(files).forEach((file) => {
+                                    if (file.size > 3.5 * 1024 * 1024) {
+                                      alert(`حجم الصورة ${file.name} كبير جداً (أكثر من 3.5MB). يرجى اختيار صورة أصغر.`);
+                                      return;
+                                    }
+                                    const reader = new FileReader();
+                                    reader.onload = (event) => {
+                                      const res = event.target?.result as string;
+                                      if (res) newUrls.push(res);
+                                      readCount++;
+                                      if (readCount === files.length) {
+                                        const combined = [...currentList, ...newUrls];
+                                        setServiceForm({
+                                          ...serviceForm,
+                                          galleryImagesText: combined.join(', ')
+                                        });
+                                      }
+                                    };
+                                    reader.readAsDataURL(file);
+                                  });
+                                  e.target.value = '';
+                                }}
+                              />
+                            </label>
+                          </div>
+
+                          {/* GALLERY THUMBNAILS PREVIEW GRID */}
+                          {(() => {
+                            const galleryList = serviceForm.galleryImagesText
+                              ? serviceForm.galleryImagesText.split(',').map((u) => u.trim()).filter(Boolean)
+                              : [];
+
+                            if (galleryList.length === 0) {
+                              return (
+                                <div className="p-4 border-2 border-dashed border-slate-300 rounded-xl text-center text-xs text-slate-500 font-bold bg-white">
+                                  📷 لم يتم رفع أي صور إضافية بعد. اضغط على زر "رفع صور من الجهاز" لإضافة صور المقال والفرش مباشرة.
+                                </div>
+                              );
+                            }
+
+                            return (
+                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+                                {galleryList.map((url, idx) => (
+                                  <div key={idx} className="relative group rounded-xl overflow-hidden border-2 border-slate-300 h-24 bg-slate-900">
+                                    <img src={url} alt={`Gallery ${idx + 1}`} className="w-full h-full object-cover" />
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        const updated = galleryList.filter((_, i) => i !== idx);
+                                        setServiceForm({
+                                          ...serviceForm,
+                                          galleryImagesText: updated.join(', ')
+                                        });
+                                      }}
+                                      className="absolute top-1 right-1 p-1 rounded-full bg-red-600 text-white hover:bg-red-700 cursor-pointer shadow transition-transform hover:scale-110"
+                                      title="حذف هذه الصورة"
+                                    >
+                                      <X className="w-3.5 h-3.5" />
+                                    </button>
+                                    <div className="absolute bottom-0 inset-x-0 bg-black/60 text-white text-[9px] font-bold text-center py-0.5">
+                                      صورة #{idx + 1}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            );
+                          })()}
+
+                          {/* FALLBACK / MANUAL URL TEXT INPUT */}
+                          <div className="pt-2 border-t border-slate-200">
+                            <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                              أو أدخل روابط الصور يدويًا (روابط تفصل بينها فاصلة):
+                            </label>
+                            <input
+                              type="text"
+                              value={serviceForm.galleryImagesText}
+                              onChange={(e) => setServiceForm({ ...serviceForm, galleryImagesText: e.target.value })}
+                              placeholder="https://images.unsplash.com/photo-1..., https://images.unsplash.com/photo-2..."
+                              className="w-full px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold bg-white"
+                            />
+                          </div>
                         </div>
 
                         <div>
-                          <label className="block text-xs font-bold text-slate-700 mb-1">Concluding Text / Coverage Paragraph (فقرة الخاتمة والتغطية والأحياء)</label>
+                          <label className="block text-xs font-black text-slate-800 mb-1">
+                            📌 Concluding Text / Coverage Paragraph (فقرة الخاتمة والتغطية للأحياء)
+                          </label>
                           <textarea
-                            rows={2}
+                            rows={3}
                             value={serviceForm.concludingText}
                             onChange={(e) => setServiceForm({ ...serviceForm, concludingText: e.target.value })}
                             placeholder="فقرة الخاتمة والنقل المجاني لكافة أحياء المدينة المنورة..."

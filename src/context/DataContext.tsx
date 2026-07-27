@@ -265,8 +265,12 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (snapshot.exists()) {
         const data = snapshot.data();
         if (Array.isArray(data.items)) {
-          setServices(data.items);
-          localStorage.setItem('km_services', JSON.stringify(data.items));
+          const lastLocalSave = Number(localStorage.getItem('km_services_updated_at') || 0);
+          const isRecentLocalSave = Date.now() - lastLocalSave < 30000;
+          if (!isRecentLocalSave) {
+            setServices(data.items);
+            localStorage.setItem('km_services', JSON.stringify(data.items));
+          }
         }
       } else {
         setDoc(servicesDocRef, { items: SERVICE_CATEGORIES }, { merge: true }).catch((err) =>
@@ -457,6 +461,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const saveServicesToFirestore = async (newItems: ServiceCategory[]) => {
     localStorage.setItem('km_services', JSON.stringify(newItems));
+    localStorage.setItem('km_services_updated_at', String(Date.now()));
     broadcastUpdate('SYNC_SERVICES', newItems);
     try {
       await setDoc(doc(db, 'app_settings', 'services'), { items: newItems }, { merge: true });

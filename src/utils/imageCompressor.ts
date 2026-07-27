@@ -1,8 +1,8 @@
 export function compressImage(
   dataUrl: string,
-  maxWidth = 1000,
-  maxHeight = 1000,
-  quality = 0.75
+  maxWidth = 600,
+  maxHeight = 600,
+  quality = 0.55
 ): Promise<string> {
   return new Promise((resolve) => {
     if (!dataUrl || !dataUrl.startsWith('data:image')) {
@@ -49,3 +49,4 @@ export function compressImage(
     img.src = dataUrl;
   });
 }
+

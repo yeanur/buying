@@ -94,6 +94,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
   const [showAddPost, setShowAddPost] = useState(false);
 
   // Services / Category Form State
+  const [isSavingService, setIsSavingService] = useState(false);
   const [showAddService, setShowAddService] = useState(false);
   const [editingService, setEditingService] = useState<ServiceCategory | null>(null);
   const [serviceForm, setServiceForm] = useState({
@@ -208,68 +209,94 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
     setShowAddClient(false);
   };
 
-  const handleSaveService = (e: React.FormEvent) => {
+  const handleSaveService = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!serviceForm.title || !serviceForm.imageUrl) return;
 
-    const featuresArray = serviceForm.featuresText
-      ? serviceForm.featuresText.split(',').map((f) => f.trim()).filter(Boolean)
-      : ['شراء فوري', 'دفع كاش', 'نقل مجاني'];
+    setIsSavingService(true);
+    try {
+      // Compress main image if base64
+      let compressedMainImg = serviceForm.imageUrl;
+      if (compressedMainImg.startsWith('data:image')) {
+        compressedMainImg = await compressImage(compressedMainImg, 600, 600, 0.55);
+      }
 
-    const itemsArray = serviceForm.itemsListText
-      ? serviceForm.itemsListText.split(',').map((i) => i.trim()).filter(Boolean)
-      : (editingService?.itemsList || ['معاينة وفك مجاني', 'دفع كاش فوري', 'نقل بدون رسوم']);
+      // Compress gallery images
+      const rawGallery = serviceForm.galleryImagesText
+        ? serviceForm.galleryImagesText.split(',').map((g) => g.trim()).filter(Boolean)
+        : (editingService?.galleryImages || [compressedMainImg]);
 
-    const numberedArray = serviceForm.numberedPointsText
-      ? serviceForm.numberedPointsText.split('\n').map((p) => p.trim()).filter(Boolean)
-      : (editingService?.numberedPoints || []);
+      const compressedGallery = await Promise.all(
+        rawGallery.map(async (img) => {
+          if (img.startsWith('data:image')) {
+            return await compressImage(img, 600, 600, 0.55);
+          }
+          return img;
+        })
+      );
 
-    const galleryArray = serviceForm.galleryImagesText
-      ? serviceForm.galleryImagesText.split(',').map((g) => g.trim()).filter(Boolean)
-      : (editingService?.galleryImages || [serviceForm.imageUrl]);
+      const featuresArray = serviceForm.featuresText
+        ? serviceForm.featuresText.split(',').map((f) => f.trim()).filter(Boolean)
+        : ['شراء فوري', 'دفع كاش', 'نقل مجاني'];
 
-    const fullDescription = serviceForm.fullDesc || serviceForm.detailedDesc || serviceForm.shortDesc || serviceForm.title;
+      const itemsArray = serviceForm.itemsListText
+        ? serviceForm.itemsListText.split(',').map((i) => i.trim()).filter(Boolean)
+        : (editingService?.itemsList || ['معاينة وفك مجاني', 'دفع كاش فوري', 'نقل بدون رسوم']);
 
-    const newService: ServiceCategory = {
-      id: serviceForm.id || `srv-${Date.now()}`,
-      title: serviceForm.title,
-      iconName: serviceForm.icon || 'Wind',
-      icon: serviceForm.icon || 'Wind',
-      shortDesc: serviceForm.shortDesc || serviceForm.title,
-      fullDesc: fullDescription,
-      detailedDesc: fullDescription,
-      middleText: serviceForm.middleText,
-      concludingText: serviceForm.concludingText,
-      numberedPoints: numberedArray,
-      galleryImages: galleryArray,
-      imageUrl: serviceForm.imageUrl,
-      features: featuresArray,
-      itemsList: itemsArray
-    };
+      const numberedArray = serviceForm.numberedPointsText
+        ? serviceForm.numberedPointsText.split('\n').map((p) => p.trim()).filter(Boolean)
+        : (editingService?.numberedPoints || []);
 
-    if (editingService) {
-      updateService(newService);
-      setEditingService(null);
-    } else {
-      addService(newService);
-      setShowAddService(false);
+      const fullDescription = serviceForm.fullDesc || serviceForm.detailedDesc || serviceForm.shortDesc || serviceForm.title;
+
+      const newService: ServiceCategory = {
+        id: serviceForm.id || `srv-${Date.now()}`,
+        title: serviceForm.title,
+        iconName: serviceForm.icon || 'Wind',
+        icon: serviceForm.icon || 'Wind',
+        shortDesc: serviceForm.shortDesc || serviceForm.title,
+        fullDesc: fullDescription,
+        detailedDesc: fullDescription,
+        middleText: serviceForm.middleText,
+        concludingText: serviceForm.concludingText,
+        numberedPoints: numberedArray,
+        galleryImages: compressedGallery,
+        imageUrl: compressedMainImg,
+        features: featuresArray,
+        itemsList: itemsArray
+      };
+
+      if (editingService) {
+        updateService(newService);
+        setEditingService(null);
+      } else {
+        addService(newService);
+        setShowAddService(false);
+      }
+
+      setServiceForm({
+        id: '',
+        title: '',
+        icon: 'Wind',
+        shortDesc: '',
+        detailedDesc: '',
+        fullDesc: '',
+        middleText: '',
+        concludingText: '',
+        imageUrl: '',
+        featuresText: '',
+        itemsListText: '',
+        numberedPointsText: '',
+        galleryImagesText: ''
+      });
+
+      alert('✅ تم حفظ البيانات والمقال والتفاصيل بنجاح!');
+    } catch (err) {
+      console.error(err);
+      alert('حدث خطأ أثناء حفظ الخدمة، يرجى إعادة المحاولة.');
+    } finally {
+      setIsSavingService(false);
     }
-
-    setServiceForm({
-      id: '',
-      title: '',
-      icon: 'Wind',
-      shortDesc: '',
-      detailedDesc: '',
-      fullDesc: '',
-      middleText: '',
-      concludingText: '',
-      imageUrl: '',
-      featuresText: '',
-      itemsListText: '',
-      numberedPointsText: '',
-      galleryImagesText: ''
-    });
   };
 
   const handleSaveTestimonial = (e: React.FormEvent) => {
@@ -1064,7 +1091,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                                   const newUrls: string[] = [];
                                   let readCount = 0;
 
-                                  Array.from(files).forEach((file) => {
+                                  Array.from(files).forEach((file: File) => {
                                     if (file.size > 3.5 * 1024 * 1024) {
                                       alert(`حجم الصورة ${file.name} كبير جداً (أكثر من 3.5MB). يرجى اختيار صورة أصغر.`);
                                       return;
@@ -1180,9 +1207,21 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                         </button>
                         <button
                           type="submit"
-                          className="px-5 py-2 bg-amber-600 text-white text-xs font-bold rounded-lg shadow-md cursor-pointer hover:bg-amber-700"
+                          disabled={isSavingService}
+                          className={`px-5 py-2 bg-amber-600 text-white text-xs font-bold rounded-lg shadow-md cursor-pointer hover:bg-amber-700 flex items-center gap-2 ${
+                            isSavingService ? 'opacity-60 cursor-not-allowed' : ''
+                          }`}
                         >
-                          {editingService ? 'Update Category' : 'Save New Category'}
+                          {isSavingService ? (
+                            <>
+                              <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+                              <span>جاري الضغط وضغط الصور والحفظ...</span>
+                            </>
+                          ) : editingService ? (
+                            'Update Category'
+                          ) : (
+                            'Save New Category'
+                          )}
                         </button>
                       </div>
                     </form>

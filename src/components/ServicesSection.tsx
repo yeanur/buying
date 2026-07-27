@@ -66,9 +66,11 @@ export const ServicesSection: React.FC = () => {
         </div>
 
         {/* ========================================================================= */}
-        {/* 1. TOP SHOWCASE CARD (EXACT MATCH FOR USER'S RED CIRCLE REFERENCE)         */}
+        {/* UNIFIED MASTER CARD: TOP SHOWCASE + CONNECTOR STRIP + DETAILED ARTICLE & TABLE */}
         {/* ========================================================================= */}
-        <div className="bg-white rounded-3xl border-2 border-amber-300/80 shadow-xl overflow-hidden transition-all duration-500 mb-12">
+        <div className="bg-white rounded-3xl border-2 border-amber-300/80 shadow-2xl overflow-hidden transition-all duration-500">
+          
+          {/* 1. TOP SHOWCASE CARD */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
             
             {/* Left Image Side (with bottom overlay banner) */}
@@ -169,43 +171,68 @@ export const ServicesSection: React.FC = () => {
             </div>
 
           </div>
-        </div>
 
-        {/* ========================================================================= */}
-        {/* 2. REPLACING THE 6 CATEGORY CARDS WITH A FULL STRUCTURED TABLE & ARTICLE  */}
-        {/* ========================================================================= */}
-        <div className="bg-white rounded-3xl border-2 border-amber-200 shadow-xl p-6 sm:p-10 space-y-8">
-          
-          {/* Article Header & Badge */}
-          <div className="border-b border-amber-100 pb-6 flex items-center justify-between flex-wrap gap-4">
-            <div>
-              <div className="flex items-center gap-2 text-amber-700 font-extrabold text-xs sm:text-sm mb-1.5">
-                <FileText className="w-4 h-4 text-amber-600" />
-                <span>{lang === 'ar' ? 'تفاصيل الخدمة والتثمين' : 'Service & Valuation Details'}</span>
-              </div>
-              <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-amber-950">
-                {activeCategory.title} {activeCategory.title.includes('المدينة') || activeCategory.title.toLowerCase().includes('medina') ? '' : (lang === 'ar' ? 'بالمدينة المنورة' : 'in Medina')}
-              </h3>
+          {/* CONNECTOR STRIP (MODERN ARABIAN LUXURY STYLE) */}
+          <div className="relative overflow-hidden bg-gradient-to-r from-amber-950 via-amber-900 to-amber-950 text-white px-6 py-4 border-t-2 border-b-2 border-amber-400/80 shadow-md">
+            
+            {/* Arabian Geometric Mashrabiya Lattice SVG Background */}
+            <div className="absolute inset-0 opacity-15 pointer-events-none overflow-hidden">
+              <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <pattern id="arabianLattice" width="36" height="36" patternUnits="userSpaceOnUse">
+                    <path d="M18 0 L36 18 L18 36 L0 18 Z" fill="none" stroke="#fbbf24" strokeWidth="1" />
+                    <circle cx="18" cy="18" r="5" fill="none" stroke="#fbbf24" strokeWidth="0.8" />
+                    <path d="M9 9 L27 27 M27 9 L9 27" stroke="#fbbf24" strokeWidth="0.6" />
+                  </pattern>
+                </defs>
+                <rect width="100%" height="100%" fill="url(#arabianLattice)" />
+              </svg>
             </div>
 
-            <span className="px-4 py-2 rounded-xl bg-amber-100 text-amber-900 font-black text-xs border border-amber-300">
-              {lang === 'ar' ? 'دليل الشراء والتثمين' : 'Valuation & Buying Guide'}
-            </span>
+            <div className="relative z-10 flex items-center justify-between flex-wrap gap-3">
+              {/* Title & Ornamental Icon */}
+              <div className="flex items-center gap-3 font-black text-sm sm:text-base text-amber-100">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 p-0.5 shadow-md shrink-0 flex items-center justify-center">
+                  <div className="w-full h-full bg-amber-950 rounded-full flex items-center justify-center">
+                    <span className="text-amber-300 text-xs font-serif font-bold">✦</span>
+                  </div>
+                </div>
+                <div>
+                  <span className="block text-amber-300/90 text-xs font-bold tracking-wide">
+                    {lang === 'ar' ? 'خدمات شراء وتثمين الأثاث بالمدينة المنورة' : 'Furniture Purchase & Evaluation Services'}
+                  </span>
+                  <span className="text-amber-50 font-black text-sm sm:text-base">
+                    {lang === 'ar'
+                      ? `تفاصيل ومعايير خدمة (${activeCategory.title})`
+                      : `Service Details & Information for (${activeCategory.title})`}
+                  </span>
+                </div>
+              </div>
+
+              {/* Right Arabesque Badge */}
+              <div className="flex items-center gap-2 text-xs font-black bg-amber-950/90 text-amber-300 px-4 py-1.5 rounded-full border border-amber-500/50 shadow-inner">
+                <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+                <span>{lang === 'ar' ? 'أعلى سعر ودفع كاش فوري' : 'Best Prices & Instant Cash'}</span>
+              </div>
+            </div>
           </div>
 
-          {/* Intro Paragraph */}
-          <div className="text-slate-800 text-sm sm:text-base font-semibold leading-relaxed sm:leading-loose">
-            <p>
-              {activeCategory.fullDesc || activeCategory.detailedDesc || activeCategory.shortDesc}
-            </p>
-          </div>
+          {/* 2. LOWER EXTENDED SECTION (DETAILED ARTICLE & STRUCTURED TABLE) */}
+          <div className="p-6 sm:p-10 space-y-8 bg-amber-50/20">
+            
+            {/* Intro Paragraph */}
+            <div className="text-slate-800 text-sm sm:text-base font-semibold leading-relaxed sm:leading-loose">
+              <p>
+                {activeCategory.fullDesc || activeCategory.detailedDesc || activeCategory.shortDesc}
+              </p>
+            </div>
 
-          {/* TABLE OF SERVICES & ITEMS (STRUCTURED TABLE FORMAT) */}
+          {/* TABLE OF SERVICES & ITEMS */}
           {activeCategory.numberedPoints && activeCategory.numberedPoints.length > 0 && (
             <div className="space-y-3">
               <h4 className="text-base font-black text-amber-950 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-amber-600" />
-                <span>{lang === 'ar' ? 'جدول الأصناف المشمولة والتثمين:' : 'Included Items & Valuation:'}</span>
+                <span>{lang === 'ar' ? 'الأصناف والخدمات المتاحة:' : 'Available Items & Services:'}</span>
               </h4>
 
               <div className="overflow-x-auto rounded-2xl border border-amber-200/80 shadow-xs">
@@ -214,7 +241,7 @@ export const ServicesSection: React.FC = () => {
                     <tr className="bg-amber-100/80 text-amber-950 font-black border-b border-amber-200">
                       <th className="p-3.5 w-16 text-center">#</th>
                       <th className="p-3.5">{lang === 'ar' ? 'نوع الأثاث / الخدمة' : 'Furniture / Service Type'}</th>
-                      <th className="p-3.5">{lang === 'ar' ? 'تفاصيل التثمين والخدمة بالمدينة المنورة' : 'Valuation & Service Details'}</th>
+                      <th className="p-3.5">{lang === 'ar' ? 'تفاصيل الخدمة والشراء بالمدينة المنورة' : 'Service & Purchase Details'}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-amber-100 bg-amber-50/20">
@@ -331,6 +358,7 @@ export const ServicesSection: React.FC = () => {
         </div>
 
       </div>
-    </section>
+    </div>
+  </section>
   );
 };

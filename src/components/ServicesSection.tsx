@@ -181,15 +181,15 @@ export const ServicesSection: React.FC = () => {
             <div>
               <div className="flex items-center gap-2 text-amber-700 font-extrabold text-xs sm:text-sm mb-1.5">
                 <FileText className="w-4 h-4 text-amber-600" />
-                <span>{lang === 'ar' ? 'الشرح والمقال التفصيلي وجدول التثمين' : 'Detailed Article & Valuation Specification Table'}</span>
+                <span>{lang === 'ar' ? 'تفاصيل الخدمة والتثمين' : 'Service & Valuation Details'}</span>
               </div>
               <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-amber-950">
-                {activeCategory.title} {lang === 'ar' ? 'بالمدينة المنورة' : 'in Medina'}
+                {activeCategory.title} {activeCategory.title.includes('المدينة') || activeCategory.title.toLowerCase().includes('medina') ? '' : (lang === 'ar' ? 'بالمدينة المنورة' : 'in Medina')}
               </h3>
             </div>
 
             <span className="px-4 py-2 rounded-xl bg-amber-100 text-amber-900 font-black text-xs border border-amber-300">
-              {lang === 'ar' ? 'دليل الشراء الكامل' : 'Full Buying Manual'}
+              {lang === 'ar' ? 'دليل الشراء والتثمين' : 'Valuation & Buying Guide'}
             </span>
           </div>
 
@@ -205,7 +205,7 @@ export const ServicesSection: React.FC = () => {
             <div className="space-y-3">
               <h4 className="text-base font-black text-amber-950 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-amber-600" />
-                <span>{lang === 'ar' ? 'جدول الأصناف المشمولة والتثمين المباشر:' : 'Structured Items & Valuation Table:'}</span>
+                <span>{lang === 'ar' ? 'جدول الأصناف المشمولة والتثمين:' : 'Included Items & Valuation:'}</span>
               </h4>
 
               <div className="overflow-x-auto rounded-2xl border border-amber-200/80 shadow-xs">
@@ -257,10 +257,10 @@ export const ServicesSection: React.FC = () => {
             <div className="flex items-center justify-between">
               <h4 className="text-base font-black text-amber-950 flex items-center gap-2">
                 <ImageIcon className="w-4 h-4 text-amber-600" />
-                <span>{lang === 'ar' ? 'معرض الصور التوضيحية للأثاث:' : 'Illustrative Photo Gallery:'}</span>
+                <span>{lang === 'ar' ? 'معرض صور الأثاث:' : 'Furniture Gallery:'}</span>
               </h4>
               <span className="text-xs text-slate-500 font-medium">
-                {lang === 'ar' ? 'صور حقيقية من مواقع التقييم بالمدينة' : 'Real photos from assessment sites'}
+                {lang === 'ar' ? 'صور واقعية من مواقع التقييم بالمدينة' : 'Real photos from actual evaluation sites'}
               </span>
             </div>
 

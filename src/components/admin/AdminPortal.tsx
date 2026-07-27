@@ -1092,15 +1092,15 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                                   let readCount = 0;
 
                                   Array.from(files).forEach((file: File) => {
-                                    if (file.size > 3.5 * 1024 * 1024) {
-                                      alert(`حجم الصورة ${file.name} كبير جداً (أكثر من 3.5MB). يرجى اختيار صورة أصغر.`);
+                                    if (file.size > 10 * 1024 * 1024) {
+                                      alert(`حجم الصورة ${file.name} كبير جداً (أكثر من 10MB). يرجى اختيار صورة أصغر.`);
                                       return;
                                     }
                                     const reader = new FileReader();
                                     reader.onload = (event) => {
                                       const res = event.target?.result as string;
                                       if (res) {
-                                        compressImage(res, 1000, 1000, 0.75).then((compressed) => {
+                                        compressImage(res, 800, 800, 0.65).then((compressed) => {
                                           newUrls.push(compressed);
                                           readCount++;
                                           if (readCount === files.length) {

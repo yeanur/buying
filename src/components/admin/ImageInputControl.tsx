@@ -26,7 +26,7 @@ export const ImageInputControl: React.FC<ImageInputControlProps> = ({
   value,
   onChange,
   recommendedText,
-  maxSizeBytes = 2.5 * 1024 * 1024, // 2.5MB default
+  maxSizeBytes = 10 * 1024 * 1024, // 10MB default selection limit
   minWidth = 100,
   minHeight = 100,
   allowedAspectRatio,

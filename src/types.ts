@@ -62,6 +62,7 @@ export interface InstagramPost {
   imageUrl: string;
   likes: string;
   comments: string;
+  postUrl?: string;
 }
 
 export interface SiteSettings {
@@ -69,6 +70,7 @@ export interface SiteSettings {
   phoneNumber: string;
   phoneInt: string;
   whatsappUrl: string;
+  email?: string;
   logoUrl?: string;
   facebookUrl?: string;
   youtubeUrl?: string;

@@ -26,6 +26,7 @@ const DEFAULT_SITE_SETTINGS: SiteSettings = {
   phoneNumber: PHONE_NUMBER,
   phoneInt: PHONE_INT,
   whatsappUrl: WHATSAPP_URL,
+  email: 'info@buysfurniture.com',
   logoUrl: '',
   facebookUrl: 'https://www.facebook.com/shiraalathath',
   youtubeUrl: 'https://www.youtube.com/@buysfurnitures',
@@ -46,42 +47,48 @@ const DEFAULT_INSTAGRAM_POSTS: InstagramPost[] = [
     title: 'شراء مطابخ ألمنيوم وثقيلة مستعملة بالمدينة المنورة',
     imageUrl: 'https://images.unsplash.com/photo-1556911220-e15b29be8c8f?auto=format&fit=crop&w=800&q=80',
     likes: '342',
-    comments: '18'
+    comments: '18',
+    postUrl: ''
   },
   {
     id: 2,
     title: 'شراء مكيفات شباك واسبلت مستعملة وسكراب',
     imageUrl: 'https://images.unsplash.com/photo-1621905251189-08b45d6a269e?auto=format&fit=crop&w=800&q=80',
     likes: '519',
-    comments: '27'
+    comments: '27',
+    postUrl: ''
   },
   {
     id: 3,
     title: 'شراء كنب ومجالس وطاولات مستعملة',
     imageUrl: 'https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80',
     likes: '428',
-    comments: '31'
+    comments: '31',
+    postUrl: ''
   },
   {
     id: 4,
     title: 'شراء غسالات أوتوماتيك وعادية مستعملة',
     imageUrl: 'https://images.unsplash.com/photo-1582735689369-4fe89db7114c?auto=format&fit=crop&w=800&q=80',
     likes: '289',
-    comments: '12'
+    comments: '12',
+    postUrl: ''
   },
   {
     id: 5,
     title: 'شراء أجهزة منزلية وثلاجات بالمدينة',
     imageUrl: 'https://images.unsplash.com/photo-1610557892470-55d9e80c0bce?auto=format&fit=crop&w=800&q=80',
     likes: '376',
-    comments: '19'
+    comments: '19',
+    postUrl: ''
   },
   {
     id: 6,
     title: 'شراء أثاث كامل ودواليب وطاولات طعام',
     imageUrl: 'https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80',
     likes: '612',
-    comments: '44'
+    comments: '44',
+    postUrl: ''
   }
 ];
 
@@ -223,15 +230,13 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return saved ? JSON.parse(saved) : null;
   });
 
-  // 1. Test Firestore Connection on boot
+  // 1. Test Firestore Connection on boot (gracefully handled)
   useEffect(() => {
     async function testConnection() {
       try {
         await getDocFromServer(doc(db, 'test', 'connection'));
-      } catch (error) {
-        if (error instanceof Error && error.message.includes('the client is offline')) {
-          console.error('Please check your Firebase configuration.');
-        }
+      } catch {
+        // Offline or connection pending - Firestore onSnapshot handles offline caching automatically
       }
     }
     testConnection();

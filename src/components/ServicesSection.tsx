@@ -220,11 +220,17 @@ export const ServicesSection: React.FC = () => {
           {/* 2. LOWER EXTENDED SECTION (DETAILED ARTICLE & STRUCTURED TABLE) */}
           <div className="p-6 sm:p-10 space-y-8 bg-amber-50/20">
             
-            {/* Intro Paragraph */}
-            <div className="text-slate-800 text-sm sm:text-base font-semibold leading-relaxed sm:leading-loose">
-              <p>
-                {activeCategory.fullDesc || activeCategory.detailedDesc || activeCategory.shortDesc}
-              </p>
+            {/* Intro Paragraphs */}
+            <div className="text-slate-800 text-sm sm:text-base font-semibold leading-relaxed sm:leading-loose space-y-4">
+              {((activeCategory.fullDesc || activeCategory.detailedDesc || activeCategory.shortDesc || '').split(/\n+/)).map((para, idx) => {
+                const trimmed = para.trim();
+                if (!trimmed) return null;
+                return (
+                  <p key={idx} className="whitespace-pre-line">
+                    {trimmed}
+                  </p>
+                );
+              })}
             </div>
 
           {/* TABLE OF SERVICES & ITEMS */}
@@ -272,10 +278,16 @@ export const ServicesSection: React.FC = () => {
 
           {/* Middle Text Guarantee Callout */}
           {activeCategory.middleText && (
-            <div className="bg-gradient-to-r from-amber-500/10 via-amber-100/50 to-amber-500/10 p-5 sm:p-6 rounded-2xl border-r-4 border-amber-600 text-slate-900 font-semibold text-sm sm:text-base leading-relaxed">
-              <p>
-                {activeCategory.middleText}
-              </p>
+            <div className="bg-gradient-to-r from-amber-500/10 via-amber-100/50 to-amber-500/10 p-5 sm:p-6 rounded-2xl border-r-4 border-amber-600 text-slate-900 font-semibold text-sm sm:text-base leading-relaxed space-y-3">
+              {activeCategory.middleText.split(/\n+/).map((p, idx) => {
+                const trimmed = p.trim();
+                if (!trimmed) return null;
+                return (
+                  <p key={idx} className="whitespace-pre-line">
+                    {trimmed}
+                  </p>
+                );
+              })}
             </div>
           )}
 
@@ -316,10 +328,16 @@ export const ServicesSection: React.FC = () => {
 
           {/* Concluding Coverage Text */}
           {activeCategory.concludingText && (
-            <div className="text-slate-800 text-sm sm:text-base font-medium leading-relaxed border-t border-amber-100 pt-6">
-              <p>
-                {activeCategory.concludingText}
-              </p>
+            <div className="text-slate-800 text-sm sm:text-base font-medium leading-relaxed border-t border-amber-100 pt-6 space-y-3">
+              {activeCategory.concludingText.split(/\n+/).map((p, idx) => {
+                const trimmed = p.trim();
+                if (!trimmed) return null;
+                return (
+                  <p key={idx} className="whitespace-pre-line">
+                    {trimmed}
+                  </p>
+                );
+              })}
             </div>
           )}
 

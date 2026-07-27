@@ -58,7 +58,7 @@ export const InstagramFeed: React.FC = () => {
                 <div className="flex items-center gap-2 text-xs text-slate-500 font-semibold mt-1">
                   <span>{siteSettings.instagramFollowers || '2,644'} {isAr ? 'متابع' : 'followers'}</span>
                   <span>•</span>
-                  <span>{instagramPosts.length || siteSettings.instagramPostsCount || '878'} {isAr ? 'منشور' : 'posts'}</span>
+                  <span>{siteSettings.instagramPostsCount || (instagramPosts && instagramPosts.length) || '878'} {isAr ? 'منشور' : 'posts'}</span>
                 </div>
               </div>
 
@@ -77,47 +77,50 @@ export const InstagramFeed: React.FC = () => {
             </a>
           </div>
 
-          {/* Grid Instagram Photos - Linked directly to Instagram account */}
+          {/* Grid Instagram Photos - Linked directly to Instagram account or specific post URL */}
           <div className="grid grid-cols-2 md:grid-cols-3 gap-1 bg-slate-100">
-            {instagramPosts.map((post) => (
-              <a
-                key={post.id}
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group relative aspect-square bg-slate-200 overflow-hidden block"
-              >
-                <img
-                  src={post.imageUrl}
-                  alt={post.title}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  referrerPolicy="no-referrer"
-                />
+            {instagramPosts.map((post) => {
+              const targetLink = post.postUrl && post.postUrl.trim() !== '' ? post.postUrl.trim() : INSTAGRAM_URL;
+              return (
+                <a
+                  key={post.id}
+                  href={targetLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group relative aspect-square bg-slate-200 overflow-hidden block"
+                >
+                  <img
+                    src={post.imageUrl}
+                    alt={post.title}
+                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    referrerPolicy="no-referrer"
+                  />
 
-                {/* Hover Overlay */}
-                <div className="absolute inset-0 bg-black/65 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center p-3 text-white text-center gap-2">
-                  <span className="text-xs sm:text-sm font-bold line-clamp-2 px-2">
-                    {post.title}
-                  </span>
-                  
-                  <div className="flex items-center gap-4 text-xs font-bold pt-1">
-                    <span className="flex items-center gap-1">
-                      <Heart className="w-4 h-4 fill-white text-white" />
-                      {post.likes}
+                  {/* Hover Overlay */}
+                  <div className="absolute inset-0 bg-black/65 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col items-center justify-center p-3 text-white text-center gap-2">
+                    <span className="text-xs sm:text-sm font-bold line-clamp-2 px-2">
+                      {post.title}
                     </span>
-                    <span className="flex items-center gap-1">
-                      <MessageCircle className="w-4 h-4 fill-white text-white" />
-                      {post.comments}
+                    
+                    <div className="flex items-center gap-4 text-xs font-bold pt-1">
+                      <span className="flex items-center gap-1">
+                        <Heart className="w-4 h-4 fill-white text-white" />
+                        {post.likes}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <MessageCircle className="w-4 h-4 fill-white text-white" />
+                        {post.comments}
+                      </span>
+                    </div>
+
+                    <span className="mt-2 text-[11px] font-extrabold px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 to-pink-500 text-white flex items-center gap-1 shadow">
+                      <ExternalLink className="w-3 h-3" />
+                      <span>{isAr ? 'فتح المنشور في انستغرام' : 'Open Post in Instagram'}</span>
                     </span>
                   </div>
-
-                  <span className="mt-2 text-[11px] font-extrabold px-3 py-1 rounded-full bg-gradient-to-r from-amber-500 to-pink-500 text-white flex items-center gap-1 shadow">
-                    <ExternalLink className="w-3 h-3" />
-                    <span>{isAr ? 'فتح في انستغرام' : 'Open in Instagram'}</span>
-                  </span>
-                </div>
-              </a>
-            ))}
+                </a>
+              );
+            })}
           </div>
 
           {/* Footer Callout Banner */}

@@ -66,6 +66,32 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
     resetToDefaults
   } = useData();
 
+  // Helper to translate Arabic Service Category Titles into clear English names for Admin reference
+  const getEnglishCategoryLabel = (id: string, title: string) => {
+    const cleanId = (id || '').toLowerCase();
+    const cleanTitle = (title || '').toLowerCase();
+
+    if (cleanId.includes('air') || cleanId.includes('ac') || cleanTitle.includes('مكيف')) {
+      return 'Air Conditioners (AC)';
+    }
+    if (cleanId.includes('bed') || cleanTitle.includes('غرف نوم')) {
+      return 'Bedroom Furniture';
+    }
+    if (cleanId.includes('kitchen') || cleanTitle.includes('مطابخ')) {
+      return 'Kitchens & Aluminum';
+    }
+    if (cleanId.includes('living') || cleanId.includes('sofa') || cleanTitle.includes('مجالس') || cleanTitle.includes('كنب')) {
+      return 'Sofas & Living Rooms';
+    }
+    if (cleanId.includes('hotel') || cleanId.includes('restaurant') || cleanTitle.includes('فنادق') || cleanTitle.includes('مطاعم')) {
+      return 'Hotels & Restaurant Equipment';
+    }
+    if (cleanId.includes('appliance') || cleanId.includes('scrap') || cleanTitle.includes('كهربائية') || cleanTitle.includes('سكراب')) {
+      return 'Home Appliances & Scrap';
+    }
+    return 'Custom Category';
+  };
+
   // Login form state
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -73,7 +99,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
   const [loginError, setLoginError] = useState('');
 
   // Active Admin Tab
-  const [activeTab, setActiveTab] = useState<'settings' | 'services' | 'faqs' | 'testimonials' | 'clients'>('settings');
+  const [activeTab, setActiveTab] = useState<'settings' | 'instagram' | 'services' | 'faqs' | 'testimonials' | 'clients'>('settings');
 
   // Site Settings Form
   const [settingsForm, setSettingsForm] = useState(siteSettings);
@@ -82,6 +108,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
   React.useEffect(() => {
     setSettingsForm(siteSettings);
   }, [siteSettings]);
+
+  // Instagram Form State
+  const [editingPost, setEditingPost] = useState<InstagramPost | null>(null);
+  const [newPost, setNewPost] = useState<Omit<InstagramPost, 'id'>>({
+    title: '',
+    imageUrl: '',
+    likes: '150',
+    comments: '15',
+    postUrl: ''
+  });
+  const [showAddPost, setShowAddPost] = useState(false);
 
   // Services / Category Form State
   const [isSavingService, setIsSavingService] = useState(false);
@@ -159,6 +196,21 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
     updateSiteSettings(settingsForm);
     setSettingsSaved(true);
     setTimeout(() => setSettingsSaved(false), 3000);
+  };
+
+  const handleCreatePost = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newPost.title || !newPost.imageUrl) return;
+    addInstagramPost(newPost);
+    setNewPost({ title: '', imageUrl: '', likes: '150', comments: '15', postUrl: '' });
+    setShowAddPost(false);
+  };
+
+  const handleUpdatePost = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingPost) return;
+    updateInstagramPost(editingPost);
+    setEditingPost(null);
   };
 
   const handleCreateFAQ = (e: React.FormEvent) => {
@@ -451,6 +503,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                 </button>
 
                 <button
+                  onClick={() => setActiveTab('instagram')}
+                  className={`w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 transition-all text-start cursor-pointer ${
+                    activeTab === 'instagram' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-200'
+                  }`}
+                >
+                  <Image className="w-4 h-4 shrink-0" />
+                  <span>Instagram Feed ({instagramPosts.length})</span>
+                </button>
+
+                <button
                   onClick={() => setActiveTab('services')}
                   className={`w-full px-3 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2.5 transition-all text-start cursor-pointer ${
                     activeTab === 'services' ? 'bg-amber-600 text-white shadow-sm' : 'text-slate-700 hover:bg-slate-200'
@@ -500,7 +562,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                 {isMother && (
                   <button
                     onClick={() => {
-                      if (confirm('Are you sure you want to reset all site data to default?')) {
+                      if (confirm('Reset all data back to default initial values? This cannot be undone.')) {
                         resetToDefaults();
                         setSettingsForm(siteSettings);
                       }
@@ -642,6 +704,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                       </div>
 
                       <div>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Contact Email Address (البريد الإلكتروني للتواصل)</label>
+                        <input
+                          type="email"
+                          value={settingsForm.email || ''}
+                          onChange={(e) => setSettingsForm({ ...settingsForm, email: e.target.value })}
+                          placeholder="info@buysfurniture.com"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-500"
+                        />
+                      </div>
+
+                      <div>
                         <label className="block text-xs font-bold text-slate-700 mb-1">WhatsApp Direct Link</label>
                         <input
                           type="text"
@@ -652,7 +725,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                       </div>
 
                       <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">Instagram Account Username</label>
+                        <label className="block text-xs font-bold text-slate-700 mb-1">Instagram Account Username (@)</label>
                         <input
                           type="text"
                           value={settingsForm.instagramHandle}
@@ -668,6 +741,29 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                           placeholder="e.g. buysfurniture"
                           className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-500"
                         />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Followers Count (عدد المتابعين)</label>
+                          <input
+                            type="text"
+                            value={settingsForm.instagramFollowers || ''}
+                            onChange={(e) => setSettingsForm({ ...settingsForm, instagramFollowers: e.target.value })}
+                            placeholder="e.g. 5,400"
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-500"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Posts Count (عدد المنشورات)</label>
+                          <input
+                            type="text"
+                            value={settingsForm.instagramPostsCount || ''}
+                            onChange={(e) => setSettingsForm({ ...settingsForm, instagramPostsCount: e.target.value })}
+                            placeholder="e.g. 350"
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-800 focus:outline-none focus:border-amber-500"
+                          />
+                        </div>
                       </div>
                     </div>
 
@@ -748,7 +844,227 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                 </div>
               )}
 
-              {/* TAB 2: SERVICES */}
+              {/* TAB 2: INSTAGRAM FEED & REDIRECT LINKS */}
+              {activeTab === 'instagram' && (
+                <div>
+                  <div className="flex items-center justify-between mb-6 pb-3 border-b border-slate-100 flex-wrap gap-3">
+                    <div>
+                      <h3 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <span>Instagram Feed & Redirect Links</span>
+                        <span className="text-xs px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">
+                          {instagramPosts.length} Posts
+                        </span>
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        Upload photos and assign specific Instagram post URLs. Clicking any image on the website will redirect directly to that exact Instagram post!
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => setShowAddPost(true)}
+                      className="px-4 py-2 bg-amber-600 text-white text-xs font-extrabold rounded-xl flex items-center gap-1.5 shadow-sm hover:bg-amber-700 cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" />
+                      <span>Add New Instagram Post</span>
+                    </button>
+                  </div>
+
+                  {/* Add New Post Form */}
+                  {showAddPost && (
+                    <form onSubmit={handleCreatePost} className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-2xl space-y-4">
+                      <div className="flex items-center justify-between border-b border-amber-200/60 pb-2">
+                        <h4 className="text-sm font-extrabold text-amber-950">Add New Instagram Post (إضافة منشور جديد)</h4>
+                        <button type="button" onClick={() => setShowAddPost(false)} className="text-slate-400 hover:text-slate-600">
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Post Caption / Title (عنوان البوست)</label>
+                          <input
+                            type="text"
+                            required
+                            value={newPost.title}
+                            onChange={(e) => setNewPost({ ...newPost, title: e.target.value })}
+                            placeholder="e.g. شراء مطابخ مستعملة بالمدينة المنورة"
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">
+                            Exact Instagram Post Link (رابط المنشور المباشر في انستغرام)
+                          </label>
+                          <input
+                            type="text"
+                            value={newPost.postUrl || ''}
+                            onChange={(e) => setNewPost({ ...newPost, postUrl: e.target.value })}
+                            placeholder="https://www.instagram.com/p/C123abc/"
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                          />
+                          <p className="text-[11px] text-slate-500 mt-1">If left blank, clicking image will open main account profile.</p>
+                        </div>
+                      </div>
+
+                      <ImageInputControl
+                        label="Post Picture (صورة البوست)"
+                        value={newPost.imageUrl}
+                        onChange={(url) => setNewPost({ ...newPost, imageUrl: url })}
+                        recommendedText="800x800 بكسل | الحد الأقصى: 2.5 ميجابايت"
+                        maxSizeBytes={2.5 * 1024 * 1024}
+                        minWidth={250}
+                        minHeight={250}
+                        allowedAspectRatio={{ min: 0.8, max: 1.8, label: 'مربع أو عرضي' }}
+                        required
+                      />
+
+                      <div className="flex justify-end gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setShowAddPost(false)}
+                          className="px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200 rounded-lg"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          className="px-4 py-1.5 bg-amber-600 text-white text-xs font-extrabold rounded-lg shadow hover:bg-amber-700"
+                        >
+                          Publish Post
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  {/* Edit Post Modal / Form */}
+                  {editingPost && (
+                    <form onSubmit={handleUpdatePost} className="mb-6 p-4 bg-purple-50 border border-purple-200 rounded-2xl space-y-4">
+                      <div className="flex items-center justify-between border-b border-purple-200/60 pb-2">
+                        <h4 className="text-sm font-extrabold text-purple-950">Edit Instagram Post (تعديل المنشور)</h4>
+                        <button type="button" onClick={() => setEditingPost(null)} className="text-slate-400 hover:text-slate-600">
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Post Caption / Title (عنوان البوست)</label>
+                          <input
+                            type="text"
+                            required
+                            value={editingPost.title}
+                            onChange={(e) => setEditingPost({ ...editingPost, title: e.target.value })}
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">
+                            Exact Instagram Post Link (رابط المنشور المباشر)
+                          </label>
+                          <input
+                            type="text"
+                            value={editingPost.postUrl || ''}
+                            onChange={(e) => setEditingPost({ ...editingPost, postUrl: e.target.value })}
+                            placeholder="https://www.instagram.com/p/C123abc/"
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                          />
+                        </div>
+                      </div>
+
+                      <ImageInputControl
+                        label="Change Post Picture (تغيير صورة البوست)"
+                        value={editingPost.imageUrl}
+                        onChange={(url) => setEditingPost({ ...editingPost, imageUrl: url })}
+                        maxSizeBytes={2.5 * 1024 * 1024}
+                        minWidth={250}
+                        minHeight={250}
+                        required
+                      />
+
+                      <div className="flex justify-end gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditingPost(null)}
+                          className="px-3 py-1.5 text-xs font-bold text-slate-600 hover:bg-slate-200 rounded-lg"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          className="px-4 py-1.5 bg-purple-700 text-white text-xs font-extrabold rounded-lg shadow hover:bg-purple-800"
+                        >
+                          Save Changes
+                        </button>
+                      </div>
+                    </form>
+                  )}
+
+                  {/* Posts Grid List */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                    {instagramPosts.map((post) => (
+                      <div key={post.id} className="border border-slate-200 rounded-2xl overflow-hidden bg-white shadow-sm flex flex-col justify-between group">
+                        <div>
+                          <div className="h-44 bg-slate-100 relative">
+                            <img src={post.imageUrl} alt={post.title} className="w-full h-full object-cover" />
+                            {post.postUrl && (
+                              <span className="absolute top-2 right-2 bg-gradient-to-r from-amber-500 to-pink-500 text-white text-[10px] font-extrabold px-2.5 py-1 rounded-full shadow flex items-center gap-1">
+                                <ExternalLink className="w-3 h-3" />
+                                <span>Direct Link Active</span>
+                              </span>
+                            )}
+                          </div>
+                          <div className="p-3.5 space-y-2">
+                            <p className="text-xs font-extrabold text-slate-900 line-clamp-2">{post.title}</p>
+
+                            {/* Direct Post URL Quick Input / Link */}
+                            <div className="pt-1 border-t border-slate-100">
+                              <span className="text-[10px] font-bold text-slate-500 block mb-1">Redirect Post URL:</span>
+                              {post.postUrl ? (
+                                <a
+                                  href={post.postUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-[11px] font-extrabold text-amber-600 hover:underline flex items-center gap-1 truncate"
+                                >
+                                  <ExternalLink className="w-3 h-3 shrink-0" />
+                                  <span className="truncate">{post.postUrl}</span>
+                                </a>
+                              ) : (
+                                <span className="text-[11px] text-slate-400 italic">No direct link (uses account profile)</span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="p-3 border-t border-slate-100 flex items-center justify-between bg-slate-50/80">
+                          <button
+                            onClick={() => setEditingPost(post)}
+                            className="px-3 py-1.5 bg-amber-100 text-amber-900 text-xs font-bold rounded-xl hover:bg-amber-200 flex items-center gap-1 cursor-pointer"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                            <span>Edit Post & Link</span>
+                          </button>
+
+                          <button
+                            onClick={() => {
+                              if (confirm('Delete this Instagram post?')) {
+                                deleteInstagramPost(post.id);
+                              }
+                            }}
+                            className="p-1.5 bg-red-100 text-red-700 rounded-xl hover:bg-red-200 cursor-pointer"
+                            title="Delete"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 3: SERVICES */}
               {activeTab === 'services' && (
                 <div>
                   <div className="flex items-center justify-between mb-6 pb-3 border-b border-slate-100">
@@ -782,10 +1098,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                   {/* Add / Edit Service Form Modal / Box */}
                   {(showAddService || editingService) && (
                     <form onSubmit={handleSaveService} className="mb-6 p-4 sm:p-5 bg-amber-50 border border-amber-200 rounded-2xl space-y-4">
-                      <div className="flex items-center justify-between border-b border-amber-200/80 pb-2">
-                        <h4 className="text-sm font-bold text-amber-950">
-                          {editingService ? `Edit Category: ${editingService.title}` : 'Add New Category / Service'}
-                        </h4>
+                      <div className="flex items-center justify-between border-b border-amber-200/80 pb-2 flex-wrap gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h4 className="text-sm font-extrabold text-amber-950">
+                            {editingService ? `Edit Category: ${editingService.title}` : 'Add New Category / Service'}
+                          </h4>
+                          {editingService && (
+                            <span className="px-2.5 py-0.5 rounded-full bg-slate-900 text-amber-400 font-extrabold text-[11px] shadow-xs">
+                              🇬🇧 {getEnglishCategoryLabel(editingService.id, editingService.title)}
+                            </span>
+                          )}
+                        </div>
                         <button
                           type="button"
                           onClick={() => {
@@ -1104,7 +1427,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                         <div className="flex gap-3">
                           <img src={srv.imageUrl} alt={srv.title} className="w-20 h-20 rounded-xl object-cover shrink-0 border border-slate-300 shadow-sm" />
                           <div>
-                            <h4 className="text-sm font-extrabold text-slate-900">{srv.title}</h4>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h4 className="text-sm font-extrabold text-slate-900">{srv.title}</h4>
+                              <span className="px-2.5 py-0.5 rounded-full bg-slate-900 text-amber-400 font-black text-[10px] shadow-xs flex items-center gap-1 shrink-0">
+                                <span>🇬🇧</span>
+                                <span>{getEnglishCategoryLabel(srv.id, srv.title)}</span>
+                              </span>
+                            </div>
                             <p className="text-xs text-slate-700 mt-1 line-clamp-2">{srv.fullDesc || srv.detailedDesc || srv.shortDesc}</p>
                             <div className="flex flex-wrap gap-1 mt-2">
                               {srv.features?.map((f, idx) => (

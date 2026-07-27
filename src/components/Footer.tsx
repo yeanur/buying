@@ -104,7 +104,9 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdminModal }) => {
 
               <div className="flex items-center gap-2">
                 <Mail className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>info@alkhulud.com</span>
+                <a href={`mailto:${siteSettings.email || 'info@buysfurniture.com'}`} className="hover:text-amber-400 transition-colors">
+                  {siteSettings.email || 'info@buysfurniture.com'}
+                </a>
               </div>
             </div>
 

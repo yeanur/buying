@@ -57,8 +57,10 @@ export const FAQSection: React.FC = () => {
                 </button>
 
                 {isOpen && (
-                  <div className="px-5 pb-5 pt-1 text-slate-700 text-sm font-medium leading-relaxed border-t border-amber-100 bg-amber-50/20">
-                    {faq.answer}
+                  <div className="px-5 pb-5 pt-1 text-slate-700 text-sm font-medium leading-relaxed border-t border-amber-100 bg-amber-50/20 space-y-2">
+                    {faq.answer.split(/\n+/).map((para, pIdx) => (
+                      <p key={pIdx} className="whitespace-pre-line">{para.trim()}</p>
+                    ))}
                   </div>
                 )}
               </div>

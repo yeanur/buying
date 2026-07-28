@@ -24,6 +24,17 @@ function MainApp() {
   const isMaintenance = Boolean(siteSettings.isMaintenanceMode);
   const isSuperAdmin = Boolean(currentUser && currentUser.role === 'mother');
 
+  // Dynamic page title & metadata update based on siteSettings
+  useEffect(() => {
+    if (siteSettings?.phoneNumber) {
+      document.title = `شراء الاثاث المستعمل بالمدينة المنورة | ${siteSettings.phoneNumber} | ${siteSettings.companyName || 'محلات قيصر مارت'}`;
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc) {
+        metaDesc.setAttribute('content', `${siteSettings.companyName || 'محلات قيصر مارت'} لشراء الاثاث المستعمل بالمدينة المنورة بأعلى الأسعار. اتصل بنا الآن ${siteSettings.phoneNumber} لتقييم أثاثك فوراً.`);
+      }
+    }
+  }, [siteSettings]);
+
   // URL route handler: open portal automatically if URL path, hash, or search matches admin/login/superadmin/mother routes
   useEffect(() => {
     const handleRouteCheck = () => {

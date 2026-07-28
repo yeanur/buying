@@ -603,95 +603,100 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                     )}
                   </div>
 
-                  {/* MAINTENANCE MODE CONTROL CARD */}
-                  <div className={`p-5 rounded-2xl border-2 transition-all mb-6 shadow-sm ${
-                    settingsForm.isMaintenanceMode 
-                      ? 'bg-amber-500/10 border-amber-500/60 ring-2 ring-amber-500/20' 
-                      : 'bg-slate-50 border-slate-200'
-                  }`}>
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
-                      <div className="flex items-center gap-3">
-                        <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
-                          settingsForm.isMaintenanceMode ? 'bg-amber-500 text-amber-950 animate-pulse shadow-md' : 'bg-slate-200 text-slate-700'
-                        }`}>
-                          <Wrench className="w-5 h-5" />
-                        </div>
-                        <div>
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <h4 className="font-extrabold text-slate-900 text-base">Maintenance Mode (وضع الصيانة)</h4>
-                            <span className={`px-2.5 py-0.5 rounded-full text-xs font-black uppercase ${
-                              settingsForm.isMaintenanceMode ? 'bg-amber-500 text-amber-950 animate-bounce' : 'bg-green-100 text-green-800'
-                            }`}>
-                              {settingsForm.isMaintenanceMode ? '● Maintenance ON' : '✓ Live Normal Mode'}
-                            </span>
+                  {/* MAINTENANCE MODE CONTROL CARD - Only for Super Admin */}
+                  {isMother && (
+                    <div className={`p-5 rounded-2xl border-2 transition-all mb-6 shadow-sm ${
+                      settingsForm.isMaintenanceMode 
+                        ? 'bg-amber-500/10 border-amber-500/60 ring-2 ring-amber-500/20' 
+                        : 'bg-slate-50 border-slate-200'
+                    }`}>
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
+                            settingsForm.isMaintenanceMode ? 'bg-amber-500 text-amber-950 animate-pulse shadow-md' : 'bg-slate-200 text-slate-700'
+                          }`}>
+                            <Wrench className="w-5 h-5" />
                           </div>
-                          <p className="text-xs text-slate-500 mt-0.5">
-                            When ON, website visitors will see the maintenance page. Admins can still access the site and portal.
-                          </p>
+                          <div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h4 className="font-extrabold text-slate-900 text-base">Maintenance Mode (وضع الصيانة)</h4>
+                              <span className={`px-2.5 py-0.5 rounded-full text-xs font-black uppercase ${
+                                settingsForm.isMaintenanceMode ? 'bg-amber-500 text-amber-950 animate-bounce' : 'bg-green-100 text-green-800'
+                              }`}>
+                                {settingsForm.isMaintenanceMode ? '● Maintenance ON' : '✓ Live Normal Mode'}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-500 mt-0.5">
+                              When ON, website visitors and regular admins will see the maintenance screen. Only Super Admin (Mother account) can view the live site.
+                            </p>
+                          </div>
                         </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextState = !settingsForm.isMaintenanceMode;
+                            const updated = { ...settingsForm, isMaintenanceMode: nextState };
+                            setSettingsForm(updated);
+                            updateSiteSettings(updated);
+                            setSettingsSaved(true);
+                            setTimeout(() => setSettingsSaved(false), 3000);
+                          }}
+                          className={`px-5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-md cursor-pointer shrink-0 ${
+                            settingsForm.isMaintenanceMode
+                              ? 'bg-amber-600 hover:bg-amber-700 text-white ring-2 ring-amber-400'
+                              : 'bg-slate-900 hover:bg-slate-800 text-white'
+                          }`}
+                        >
+                          <Power className="w-4 h-4" />
+                          <span>{settingsForm.isMaintenanceMode ? 'Turn OFF Maintenance' : 'Turn ON Maintenance'}</span>
+                        </button>
                       </div>
 
-                      {/* Big Toggle Switch Button */}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const nextState = !settingsForm.isMaintenanceMode;
-                          const updated = { ...settingsForm, isMaintenanceMode: nextState };
-                          setSettingsForm(updated);
-                          updateSiteSettings(updated);
-                          setSettingsSaved(true);
-                          setTimeout(() => setSettingsSaved(false), 3000);
-                        }}
-                        className={`px-5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-md cursor-pointer shrink-0 ${
-                          settingsForm.isMaintenanceMode
-                            ? 'bg-amber-600 hover:bg-amber-700 text-white ring-2 ring-amber-400'
-                            : 'bg-slate-900 hover:bg-slate-800 text-white'
-                        }`}
-                      >
-                        <Power className="w-4 h-4" />
-                        <span>{settingsForm.isMaintenanceMode ? 'Turn OFF Maintenance' : 'Turn ON Maintenance'}</span>
-                      </button>
-                    </div>
-
-                    {/* Custom Maintenance Message Input */}
-                    <div className="pt-4 space-y-1.5">
-                      <label className="block text-xs font-bold text-slate-700">
-                        Custom Maintenance Notice Message (رسالة الصيانة للزوار)
-                      </label>
-                      <textarea
-                        rows={2}
-                        value={settingsForm.maintenanceMessage || ''}
-                        onChange={(e) => setSettingsForm({ ...settingsForm, maintenanceMessage: e.target.value })}
-                        placeholder="الموقع قيد الصيانة حالياً لتقديم خدمة أفضل وميزات جديدة. سنعود قريباً!"
-                        className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800 focus:outline-none focus:border-amber-500 bg-white"
-                      />
-                    </div>
-                  </div>
-
-                  <form onSubmit={handleSaveSettings} className="space-y-5 max-w-2xl">
-                    {/* Company Logo Direct Upload & URL Control */}
-                    <ImageInputControl
-                      label="Company Brand Logo (شعار الشركة / المحل)"
-                      value={settingsForm.logoUrl || ''}
-                      onChange={(url) => setSettingsForm({ ...settingsForm, logoUrl: url })}
-                      recommendedText="300x300 بكسل (نسبة 1:1 مربع) | الحد الأقصى للملف: 1.5 ميجابايت"
-                      maxSizeBytes={1.5 * 1024 * 1024}
-                      minWidth={100}
-                      minHeight={100}
-                      allowedAspectRatio={{ min: 0.7, max: 1.4, label: 'نسبة أبعاد مربعة (1:1)' }}
-                      placeholder="https://images.unsplash.com/..."
-                    />
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-bold text-slate-700 mb-1">Company / Brand Name</label>
-                        <input
-                          type="text"
-                          value={settingsForm.companyName}
-                          onChange={(e) => setSettingsForm({ ...settingsForm, companyName: e.target.value })}
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-500"
+                      {/* Custom Maintenance Message Input */}
+                      <div className="pt-4 space-y-1.5">
+                        <label className="block text-xs font-bold text-slate-700">
+                          Custom Maintenance Notice Message (رسالة الصيانة للزوار)
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={settingsForm.maintenanceMessage || ''}
+                          onChange={(e) => setSettingsForm({ ...settingsForm, maintenanceMessage: e.target.value })}
+                          placeholder="الموقع قيد الصيانة حالياً لتقديم خدمة أفضل وميزات جديدة. سنعود قريباً!"
+                          className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800 focus:outline-none focus:border-amber-500 bg-white"
                         />
                       </div>
+                    </div>
+                  )}
+
+                  <form onSubmit={handleSaveSettings} className="space-y-5 max-w-2xl">
+                    {/* Company Logo Direct Upload & URL Control - Super Admin Only */}
+                    {isMother && (
+                      <ImageInputControl
+                        label="Company Brand Logo (شعار الشركة / المحل)"
+                        value={settingsForm.logoUrl || ''}
+                        onChange={(url) => setSettingsForm({ ...settingsForm, logoUrl: url })}
+                        recommendedText="300x300 بكسل (نسبة 1:1 مربع) | الحد الأقصى للملف: 1.5 ميجابايت"
+                        maxSizeBytes={1.5 * 1024 * 1024}
+                        minWidth={100}
+                        minHeight={100}
+                        allowedAspectRatio={{ min: 0.7, max: 1.4, label: 'نسبة أبعاد مربعة (1:1)' }}
+                        placeholder="https://images.unsplash.com/..."
+                      />
+                    )}
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {isMother && (
+                        <div>
+                          <label className="block text-xs font-bold text-slate-700 mb-1">Company / Brand Name (اسم الموقع / المحل)</label>
+                          <input
+                            type="text"
+                            value={settingsForm.companyName}
+                            onChange={(e) => setSettingsForm({ ...settingsForm, companyName: e.target.value })}
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-500 bg-white"
+                          />
+                        </div>
+                      )}
 
                       <div>
                         <label className="block text-xs font-bold text-slate-700 mb-1">Phone Number (Display)</label>

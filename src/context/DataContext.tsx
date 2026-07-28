@@ -20,6 +20,52 @@ import {
 import { db, auth } from '../firebase';
 import { doc, onSnapshot, setDoc, getDocFromServer } from 'firebase/firestore';
 
+enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write',
+}
+
+interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId?: string | null;
+    email?: string | null;
+    emailVerified?: boolean | null;
+    isAnonymous?: boolean | null;
+    tenantId?: string | null;
+    providerInfo?: {
+      providerId?: string | null;
+      email?: string | null;
+    }[];
+  };
+}
+
+function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth.currentUser?.uid,
+      email: auth.currentUser?.email,
+      emailVerified: auth.currentUser?.emailVerified,
+      isAnonymous: auth.currentUser?.isAnonymous,
+      tenantId: auth.currentUser?.tenantId,
+      providerInfo: auth.currentUser?.providerData?.map((p) => ({
+        providerId: p.providerId,
+        email: p.email,
+      })) || []
+    },
+    operationType,
+    path
+  };
+  console.warn(`[Firestore ${operationType} on ${path}]:`, errInfo.error);
+}
+
 // Default initial site settings
 const DEFAULT_SITE_SETTINGS: SiteSettings = {
   companyName: COMPANY_NAME,
@@ -104,38 +150,6 @@ const DEFAULT_CLIENTS: ClientAccount[] = [
     createdAt: '2026-01-15'
   }
 ];
-
-enum OperationType {
-  CREATE = 'create',
-  UPDATE = 'update',
-  DELETE = 'delete',
-  LIST = 'list',
-  GET = 'get',
-  WRITE = 'write',
-}
-
-interface FirestoreErrorInfo {
-  error: string;
-  operationType: OperationType;
-  path: string | null;
-  authInfo: {
-    userId?: string | null;
-    email?: string | null;
-    emailVerified?: boolean | null;
-    isAnonymous?: boolean | null;
-    tenantId?: string | null;
-    providerInfo?: {
-      providerId?: string | null;
-      email?: string | null;
-    }[];
-  };
-}
-
-function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
-  const message = error instanceof Error ? error.message : String(error);
-  // Log as warning rather than breaking console error if Firestore permissions are restricted
-  console.warn(`[Firestore Notice] (${operationType} on ${path}):`, message);
-}
 
 // BroadcastChannel for instant local cross-tab / cross-window sync
 const broadcastChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('km_realtime_sync') : null;
@@ -230,13 +244,13 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return saved ? JSON.parse(saved) : null;
   });
 
-  // 1. Test Firestore Connection on boot (gracefully handled)
+  // 1. Test Firestore Connection on boot
   useEffect(() => {
     async function testConnection() {
       try {
         await getDocFromServer(doc(db, 'test', 'connection'));
       } catch {
-        // Offline or connection pending - Firestore onSnapshot handles offline caching automatically
+        // Offline or connection pending
       }
     }
     testConnection();
@@ -255,7 +269,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return updated;
         });
       } else {
-        // Seed default site settings to Firestore if not exists yet
         setDoc(siteSettingsDocRef, DEFAULT_SITE_SETTINGS, { merge: true }).catch((err) =>
           handleFirestoreError(err, OperationType.WRITE, 'app_settings/site')
         );
@@ -270,12 +283,8 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (snapshot.exists()) {
         const data = snapshot.data();
         if (Array.isArray(data.items)) {
-          const lastLocalSave = Number(localStorage.getItem('km_services_updated_at') || 0);
-          const isRecentLocalSave = Date.now() - lastLocalSave < 30000;
-          if (!isRecentLocalSave) {
-            setServices(data.items);
-            localStorage.setItem('km_services', JSON.stringify(data.items));
-          }
+          setServices(data.items);
+          localStorage.setItem('km_services', JSON.stringify(data.items));
         }
       } else {
         setDoc(servicesDocRef, { items: SERVICE_CATEGORIES }, { merge: true }).catch((err) =>
@@ -364,7 +373,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, []);
 
-  // Real-time synchronization across browser tabs/windows
+  // Real-time synchronization across browser tabs/windows on same domain
   useEffect(() => {
     if (broadcastChannel) {
       broadcastChannel.onmessage = (event) => {
@@ -453,10 +462,15 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCurrentUser(null);
   };
 
-  // Helper to persist updates directly to Firestore, LocalStorage, and BroadcastChannel
-  const saveSiteSettingsToFirestore = async (newSettings: SiteSettings) => {
+  // Helper to persist updates directly to LocalStorage, Firestore cloud DB, Express API, and BroadcastChannel
+  const saveSiteSettingsLocally = async (newSettings: SiteSettings) => {
     localStorage.setItem('km_site_settings', JSON.stringify(newSettings));
     broadcastUpdate('SYNC_SITE_SETTINGS', newSettings);
+    fetch('/api/site-settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newSettings)
+    }).catch(() => {});
     try {
       await setDoc(doc(db, 'app_settings', 'site'), newSettings, { merge: true });
     } catch (err) {
@@ -464,7 +478,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const saveServicesToFirestore = async (newItems: ServiceCategory[]) => {
+  const saveServicesLocally = async (newItems: ServiceCategory[]) => {
     localStorage.setItem('km_services', JSON.stringify(newItems));
     localStorage.setItem('km_services_updated_at', String(Date.now()));
     broadcastUpdate('SYNC_SERVICES', newItems);
@@ -475,7 +489,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const saveInstagramToFirestore = async (newItems: InstagramPost[]) => {
+  const saveInstagramLocally = async (newItems: InstagramPost[]) => {
     localStorage.setItem('km_instagram_posts', JSON.stringify(newItems));
     broadcastUpdate('SYNC_INSTAGRAM', newItems);
     try {
@@ -485,7 +499,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const saveFaqsToFirestore = async (newItems: FAQItem[]) => {
+  const saveFaqsLocally = async (newItems: FAQItem[]) => {
     localStorage.setItem('km_faqs', JSON.stringify(newItems));
     broadcastUpdate('SYNC_FAQS', newItems);
     try {
@@ -495,7 +509,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const saveTestimonialsToFirestore = async (newItems: Testimonial[]) => {
+  const saveTestimonialsLocally = async (newItems: Testimonial[]) => {
     localStorage.setItem('km_testimonials', JSON.stringify(newItems));
     broadcastUpdate('SYNC_TESTIMONIALS', newItems);
     try {
@@ -505,7 +519,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const saveClientsToFirestore = async (newItems: ClientAccount[]) => {
+  const saveClientsLocally = async (newItems: ClientAccount[]) => {
     localStorage.setItem('km_clients', JSON.stringify(newItems));
     broadcastUpdate('SYNC_CLIENTS', newItems);
     try {
@@ -518,7 +532,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateSiteSettings = (settings: Partial<SiteSettings>) => {
     setSiteSettings((prev) => {
       const updated = { ...prev, ...settings };
-      saveSiteSettingsToFirestore(updated);
+      saveSiteSettingsLocally(updated);
       return updated;
     });
   };
@@ -528,7 +542,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const newId = Date.now();
     setInstagramPosts((prev) => {
       const updated = [{ ...post, id: newId }, ...prev];
-      saveInstagramToFirestore(updated);
+      saveInstagramLocally(updated);
       return updated;
     });
   };
@@ -536,7 +550,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateInstagramPost = (post: InstagramPost) => {
     setInstagramPosts((prev) => {
       const updated = prev.map((p) => (p.id === post.id ? post : p));
-      saveInstagramToFirestore(updated);
+      saveInstagramLocally(updated);
       return updated;
     });
   };
@@ -544,7 +558,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const deleteInstagramPost = (id: number) => {
     setInstagramPosts((prev) => {
       const updated = prev.filter((p) => p.id !== id);
-      saveInstagramToFirestore(updated);
+      saveInstagramLocally(updated);
       return updated;
     });
   };
@@ -553,7 +567,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addService = (service: ServiceCategory) => {
     setServices((prev) => {
       const updated = [...prev, service];
-      saveServicesToFirestore(updated);
+      saveServicesLocally(updated);
       return updated;
     });
   };
@@ -561,7 +575,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateService = (service: ServiceCategory) => {
     setServices((prev) => {
       const updated = prev.map((s) => (s.id === service.id ? service : s));
-      saveServicesToFirestore(updated);
+      saveServicesLocally(updated);
       return updated;
     });
   };
@@ -569,7 +583,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const deleteService = (id: string) => {
     setServices((prev) => {
       const updated = prev.filter((s) => s.id !== id);
-      saveServicesToFirestore(updated);
+      saveServicesLocally(updated);
       return updated;
     });
   };
@@ -578,7 +592,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addFAQ = (faq: FAQItem) => {
     setFaqs((prev) => {
       const updated = [...prev, faq];
-      saveFaqsToFirestore(updated);
+      saveFaqsLocally(updated);
       return updated;
     });
   };
@@ -586,7 +600,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateFAQ = (index: number, faq: FAQItem) => {
     setFaqs((prev) => {
       const updated = prev.map((item, i) => (i === index ? faq : item));
-      saveFaqsToFirestore(updated);
+      saveFaqsLocally(updated);
       return updated;
     });
   };
@@ -594,7 +608,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const deleteFAQ = (index: number) => {
     setFaqs((prev) => {
       const updated = prev.filter((_, i) => i !== index);
-      saveFaqsToFirestore(updated);
+      saveFaqsLocally(updated);
       return updated;
     });
   };
@@ -603,7 +617,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const addTestimonial = (t: Testimonial) => {
     setTestimonials((prev) => {
       const updated = [t, ...prev];
-      saveTestimonialsToFirestore(updated);
+      saveTestimonialsLocally(updated);
       return updated;
     });
   };
@@ -611,7 +625,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateTestimonial = (t: Testimonial) => {
     setTestimonials((prev) => {
       const updated = prev.map((item) => (item.id === t.id ? t : item));
-      saveTestimonialsToFirestore(updated);
+      saveTestimonialsLocally(updated);
       return updated;
     });
   };
@@ -619,7 +633,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const deleteTestimonial = (id: string) => {
     setTestimonials((prev) => {
       const updated = prev.filter((item) => item.id !== id);
-      saveTestimonialsToFirestore(updated);
+      saveTestimonialsLocally(updated);
       return updated;
     });
   };
@@ -633,7 +647,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
     setClients((prev) => {
       const updated = [newClient, ...prev];
-      saveClientsToFirestore(updated);
+      saveClientsLocally(updated);
       return updated;
     });
   };
@@ -641,7 +655,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateClient = (client: ClientAccount) => {
     setClients((prev) => {
       const updated = prev.map((c) => (c.id === client.id ? client : c));
-      saveClientsToFirestore(updated);
+      saveClientsLocally(updated);
       return updated;
     });
   };
@@ -649,7 +663,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const deleteClient = (id: string) => {
     setClients((prev) => {
       const updated = prev.filter((c) => c.id !== id);
-      saveClientsToFirestore(updated);
+      saveClientsLocally(updated);
       return updated;
     });
   };
@@ -661,12 +675,12 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setFaqs(FAQ_ITEMS);
     setTestimonials(TESTIMONIALS);
     setClients(DEFAULT_CLIENTS);
-    saveSiteSettingsToFirestore(DEFAULT_SITE_SETTINGS);
-    saveServicesToFirestore(SERVICE_CATEGORIES);
-    saveInstagramToFirestore(DEFAULT_INSTAGRAM_POSTS);
-    saveFaqsToFirestore(FAQ_ITEMS);
-    saveTestimonialsToFirestore(TESTIMONIALS);
-    saveClientsToFirestore(DEFAULT_CLIENTS);
+    saveSiteSettingsLocally(DEFAULT_SITE_SETTINGS);
+    saveServicesLocally(SERVICE_CATEGORIES);
+    saveInstagramLocally(DEFAULT_INSTAGRAM_POSTS);
+    saveFaqsLocally(FAQ_ITEMS);
+    saveTestimonialsLocally(TESTIMONIALS);
+    saveClientsLocally(DEFAULT_CLIENTS);
     localStorage.clear();
   };
 

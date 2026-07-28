@@ -13,6 +13,18 @@ export const ServicesSection: React.FC = () => {
   const categories = dataServices && dataServices.length > 0 ? dataServices : t.services.categories;
   const [activeTab, setActiveTab] = useState<string>(categories[0]?.id || 'air-conditioners');
 
+  React.useEffect(() => {
+    const handleSelectCategory = (e: CustomEvent<string>) => {
+      if (e.detail) {
+        setActiveTab(e.detail);
+      }
+    };
+    window.addEventListener('select-service-category' as any, handleSelectCategory);
+    return () => {
+      window.removeEventListener('select-service-category' as any, handleSelectCategory);
+    };
+  }, []);
+
   const getIcon = (iconName: string) => {
     switch (iconName) {
       case 'Wind': return <Wind className="w-5 h-5" />;

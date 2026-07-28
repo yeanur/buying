@@ -15,6 +15,16 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAdminModal }) => {
   const PHONE_NUMBER = siteSettings.phoneNumber;
   const WHATSAPP_URL = siteSettings.whatsappUrl;
 
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    e.preventDefault();
+    const targetId = href.replace('#', '');
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+    setMobileMenuOpen(false);
+  };
+
   const navLinks = [
     { name: t.header.navHome, href: '#hero' },
     { name: t.header.navServices, href: '#services' },
@@ -101,7 +111,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAdminModal }) => {
               <a
                 key={link.href}
                 href={link.href}
-                className="px-2.5 py-2 rounded-xl text-sm font-bold text-slate-700 hover:text-amber-700 hover:bg-amber-50 transition-all duration-200"
+                onClick={(e) => handleNavClick(e, link.href)}
+                className="px-2.5 py-2 rounded-xl text-sm font-bold text-slate-700 hover:text-amber-700 hover:bg-amber-50 transition-all duration-200 cursor-pointer"
               >
                 {link.name}
               </a>
@@ -158,8 +169,8 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAdminModal }) => {
               <a
                 key={link.href}
                 href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-4 py-2.5 rounded-lg text-base font-bold text-slate-800 hover:bg-amber-50 hover:text-amber-700 transition-colors"
+                onClick={(e) => handleNavClick(e, link.href)}
+                className="px-4 py-2.5 rounded-lg text-base font-bold text-slate-800 hover:bg-amber-50 hover:text-amber-700 transition-colors cursor-pointer"
               >
                 {link.name}
               </a>

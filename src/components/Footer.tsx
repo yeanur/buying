@@ -9,10 +9,29 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onOpenAdminModal }) => {
   const { lang, t } = useLanguage();
-  const { siteSettings, currentUser } = useData();
+  const { siteSettings, currentUser, services: dataServices } = useData();
 
   const PHONE_NUMBER = siteSettings.phoneNumber;
   const WHATSAPP_URL = siteSettings.whatsappUrl;
+
+  const categories = dataServices && dataServices.length > 0 ? dataServices : t.services.categories;
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
+    e.preventDefault();
+    const el = document.getElementById(targetId);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
+  const handleCategoryClick = (e: React.MouseEvent<HTMLAnchorElement>, catId: string) => {
+    e.preventDefault();
+    window.dispatchEvent(new CustomEvent('select-service-category', { detail: catId }));
+    const el = document.getElementById('services');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
 
   return (
     <footer className="bg-amber-950 text-amber-100 border-t-4 border-amber-600 pt-12 pb-8">
@@ -56,12 +75,12 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdminModal }) => {
               {t.footer.linksTitle}
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-amber-200/80 font-semibold">
-              <li><a href="#hero" className="hover:text-amber-400 transition-colors">{t.header.navHome}</a></li>
-              <li><a href="#services" className="hover:text-amber-400 transition-colors">{t.header.navServices}</a></li>
-              <li><a href="#why-us" className="hover:text-amber-400 transition-colors">{t.header.navWhyUs}</a></li>
-              <li><a href="#coverage" className="hover:text-amber-400 transition-colors">{t.header.navCoverage}</a></li>
-              <li><a href="#faq" className="hover:text-amber-400 transition-colors">{t.header.navFAQ}</a></li>
-              <li><a href="#contact" className="hover:text-amber-400 transition-colors">{t.header.navContact}</a></li>
+              <li><a href="#hero" onClick={(e) => handleNavClick(e, 'hero')} className="hover:text-amber-400 transition-colors cursor-pointer">{t.header.navHome}</a></li>
+              <li><a href="#services" onClick={(e) => handleNavClick(e, 'services')} className="hover:text-amber-400 transition-colors cursor-pointer">{t.header.navServices}</a></li>
+              <li><a href="#why-us" onClick={(e) => handleNavClick(e, 'why-us')} className="hover:text-amber-400 transition-colors cursor-pointer">{t.header.navWhyUs}</a></li>
+              <li><a href="#coverage" onClick={(e) => handleNavClick(e, 'coverage')} className="hover:text-amber-400 transition-colors cursor-pointer">{t.header.navCoverage}</a></li>
+              <li><a href="#faq" onClick={(e) => handleNavClick(e, 'faq')} className="hover:text-amber-400 transition-colors cursor-pointer">{t.header.navFAQ}</a></li>
+              <li><a href="#contact" onClick={(e) => handleNavClick(e, 'contact')} className="hover:text-amber-400 transition-colors cursor-pointer">{t.header.navContact}</a></li>
             </ul>
           </div>
 
@@ -71,9 +90,13 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdminModal }) => {
               {t.footer.servicesTitle}
             </h4>
             <ul className="space-y-2 text-xs sm:text-sm text-amber-200/80 font-semibold">
-              {t.services.categories.map((cat) => (
+              {categories.map((cat) => (
                 <li key={cat.id}>
-                  <a href="#services" className="hover:text-amber-400 transition-colors">
+                  <a
+                    href="#services"
+                    onClick={(e) => handleCategoryClick(e, cat.id)}
+                    className="hover:text-amber-400 transition-colors cursor-pointer"
+                  >
                     {cat.title}
                   </a>
                 </li>

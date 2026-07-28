@@ -80,7 +80,23 @@ export const ImageInputControl: React.FC<ImageInputControlProps> = ({
         }
 
         setError(null);
-        compressImage(dataUrl, 1000, 1000, 0.75).then((compressed) => {
+        compressImage(dataUrl, 1000, 1000, 0.75).then(async (compressed) => {
+          try {
+            const response = await fetch('/api/upload', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ imageBase64: compressed, fileName: file.name })
+            });
+            if (response.ok) {
+              const resData = await response.json();
+              if (resData.url) {
+                onChange(resData.url);
+                return;
+              }
+            }
+          } catch (e) {
+            // fallback to compressed base64 if server endpoint isn't active
+          }
           onChange(compressed);
         });
       };

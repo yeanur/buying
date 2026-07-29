@@ -24,7 +24,8 @@ import {
   Wrench,
   AlertTriangle,
   Power,
-  Upload
+  Upload,
+  Globe
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { InstagramPost, ServiceCategory, FAQItem, Testimonial, ClientAccount } from '../../types';
@@ -665,6 +666,58 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                           placeholder="الموقع قيد الصيانة حالياً لتقديم خدمة أفضل وميزات جديدة. سنعود قريباً!"
                           className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800 focus:outline-none focus:border-amber-500 bg-white"
                         />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* LANGUAGE SWITCHER CONTROL CARD - Super Admin Only */}
+                  {isMother && (
+                    <div className={`p-5 rounded-2xl border-2 transition-all mb-6 shadow-sm ${
+                      settingsForm.showLanguageSwitcher !== false 
+                        ? 'bg-blue-50/80 border-blue-200' 
+                        : 'bg-slate-50 border-slate-300'
+                    }`}>
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
+                            settingsForm.showLanguageSwitcher !== false ? 'bg-blue-600 text-white shadow-md' : 'bg-slate-200 text-slate-600'
+                          }`}>
+                            <Globe className="w-5 h-5" />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <h4 className="font-extrabold text-slate-900 text-base">Language Switcher Button (زر تبديل اللغة EN / عربي)</h4>
+                              <span className={`px-2.5 py-0.5 rounded-full text-xs font-black ${
+                                settingsForm.showLanguageSwitcher !== false ? 'bg-blue-100 text-blue-800' : 'bg-red-100 text-red-800'
+                              }`}>
+                                {settingsForm.showLanguageSwitcher !== false ? '● ON (ظاهر)' : '○ OFF (مخفي)'}
+                              </span>
+                            </div>
+                            <p className="text-xs text-slate-500 mt-0.5">
+                              Turn ON or OFF the language switcher button (EN/عربي) in the header for website visitors.
+                            </p>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const nextState = settingsForm.showLanguageSwitcher === false ? true : false;
+                            const updated = { ...settingsForm, showLanguageSwitcher: nextState };
+                            setSettingsForm(updated);
+                            updateSiteSettings(updated);
+                            setSettingsSaved(true);
+                            setTimeout(() => setSettingsSaved(false), 3000);
+                          }}
+                          className={`px-5 py-2.5 rounded-xl font-extrabold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-md cursor-pointer shrink-0 ${
+                            settingsForm.showLanguageSwitcher !== false
+                              ? 'bg-blue-600 hover:bg-blue-700 text-white'
+                              : 'bg-slate-800 hover:bg-slate-900 text-white'
+                          }`}
+                        >
+                          <Power className="w-4 h-4" />
+                          <span>{settingsForm.showLanguageSwitcher !== false ? 'Turn OFF Switcher' : 'Turn ON Switcher'}</span>
+                        </button>
                       </div>
                     </div>
                   )}

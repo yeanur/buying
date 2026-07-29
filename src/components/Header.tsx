@@ -121,15 +121,17 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAdminModal }) => {
 
           {/* Call to Action Buttons */}
           <div className="hidden sm:flex items-center gap-2.5">
-            {/* Language Switcher */}
-            <button
-              onClick={toggleLang}
-              className="p-2 rounded-xl text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors font-bold text-xs flex items-center gap-1.5 cursor-pointer"
-              title="Change Language"
-            >
-              <Globe className="w-4 h-4 text-amber-600" />
-              <span className="uppercase">{lang === 'ar' ? 'EN' : 'عربي'}</span>
-            </button>
+            {/* Language Switcher - Controlled by Super Admin */}
+            {siteSettings.showLanguageSwitcher !== false && (
+              <button
+                onClick={toggleLang}
+                className="p-2 rounded-xl text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                title="Change Language"
+              >
+                <Globe className="w-4 h-4 text-amber-600" />
+                <span className="uppercase">{lang === 'ar' ? 'EN' : 'عربي'}</span>
+              </button>
+            )}
 
             <a
               href={`tel:${PHONE_NUMBER}`}
@@ -143,13 +145,15 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAdminModal }) => {
 
           {/* Mobile menu trigger */}
           <div className="flex items-center gap-2 lg:hidden">
-            <button
-              onClick={toggleLang}
-              className="p-2 rounded-xl text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 font-bold text-xs flex items-center gap-1 cursor-pointer"
-            >
-              <Globe className="w-4 h-4 text-amber-600" />
-              <span>{lang === 'ar' ? 'EN' : 'عربي'}</span>
-            </button>
+            {siteSettings.showLanguageSwitcher !== false && (
+              <button
+                onClick={toggleLang}
+                className="p-2 rounded-xl text-amber-900 bg-amber-50 hover:bg-amber-100 border border-amber-200 font-bold text-xs flex items-center gap-1 cursor-pointer"
+              >
+                <Globe className="w-4 h-4 text-amber-600" />
+                <span>{lang === 'ar' ? 'EN' : 'عربي'}</span>
+              </button>
+            )}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="p-2 rounded-xl text-slate-700 hover:bg-amber-50 focus:outline-none cursor-pointer"

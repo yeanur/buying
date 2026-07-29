@@ -83,7 +83,8 @@ const DEFAULT_SITE_SETTINGS: SiteSettings = {
   instagramPostsCount: '878',
   developerCredit: 'Crafted by Kodaru',
   isMaintenanceMode: false,
-  maintenanceMessage: 'الموقع قيد الصيانة حالياً لتقديم خدمة أفضل وميزات جديدة. سنعود قريباً!'
+  maintenanceMessage: 'الموقع قيد الصيانة حالياً لتقديم خدمة أفضل وميزات جديدة. سنعود قريباً!',
+  showLanguageSwitcher: true
 };
 
 // Default Instagram Posts
@@ -206,6 +207,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
+        if (parsed.companyName === 'محلات قيصر مارت لشراء الأثاث المستعمل') {
+          parsed.companyName = COMPANY_NAME;
+        }
         return { ...DEFAULT_SITE_SETTINGS, ...parsed };
       } catch (e) {
         // fallback

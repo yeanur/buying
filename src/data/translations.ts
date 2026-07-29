@@ -227,8 +227,8 @@ export const translations: Record<Language, Translations> = {
       freeRemoval: 'فك ونقل مجاني 100% بدون أي تكلفة عليك'
     },
     header: {
-      brandName: 'محلات قيصر مارت لشراء الأثاث المستعمل',
-      brandSub: 'شراء كافة الأغراض بأعلى أسعار حراج المدينة',
+      brandName: 'قيصر مارت - شراء الأثاث المستعمل',
+      brandSub: 'أعلى أسعار حراج المدينة',
       navHome: 'الرئيسية',
       navQuick: 'الوصول السريع',
       navServices: 'خدماتنا',
@@ -572,8 +572,8 @@ export const translations: Record<Language, Translations> = {
       freeRemoval: '100% Free Disassembly & Transport'
     },
     header: {
-      brandName: 'Kaysar Mart Used Furniture Buying',
-      brandSub: 'Highest prices for used items in Medina Haraj',
+      brandName: 'Kaysar Mart Furniture',
+      brandSub: 'Top prices in Medina Haraj',
       navHome: 'Home',
       navQuick: 'Quick Access',
       navServices: 'Services',

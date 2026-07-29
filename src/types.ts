@@ -82,6 +82,7 @@ export interface SiteSettings {
   developerCredit: string;
   isMaintenanceMode?: boolean;
   maintenanceMessage?: string;
+  showLanguageSwitcher?: boolean;
 }
 
 export type UserRole = 'mother' | 'admin' | 'guest';

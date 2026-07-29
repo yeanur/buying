@@ -18,7 +18,7 @@ import {
   TESTIMONIALS
 } from '../data/mockData';
 import { db, auth } from '../firebase';
-import { doc, onSnapshot, setDoc, getDocFromServer } from 'firebase/firestore';
+import { doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
 
 enum OperationType {
   CREATE = 'create',
@@ -47,8 +47,14 @@ interface FirestoreErrorInfo {
 }
 
 function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
+  const errMsg = error instanceof Error ? error.message : String(error);
+  // Ignore benign offline / network connection timeout logs
+  if (errMsg.includes('offline') || errMsg.includes('Could not reach Cloud Firestore backend') || errMsg.includes('unreachable')) {
+    console.info(`[Firestore ${operationType} on ${path}]: Operating in offline/cached mode.`);
+    return;
+  }
   const errInfo: FirestoreErrorInfo = {
-    error: error instanceof Error ? error.message : String(error),
+    error: errMsg,
     authInfo: {
       userId: auth.currentUser?.uid,
       email: auth.currentUser?.email,
@@ -73,7 +79,7 @@ const DEFAULT_SITE_SETTINGS: SiteSettings = {
   phoneInt: PHONE_INT,
   whatsappUrl: WHATSAPP_URL,
   email: 'info@buysfurniture.com',
-  logoUrl: '',
+  logoUrl: '/logo.svg',
   facebookUrl: 'https://www.facebook.com/shiraalathath',
   youtubeUrl: 'https://www.youtube.com/@buysfurnitures',
   xUrl: 'https://x.com/furnituresbuy',
@@ -252,7 +258,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   useEffect(() => {
     async function testConnection() {
       try {
-        await getDocFromServer(doc(db, 'test', 'connection'));
+        await getDoc(doc(db, 'test', 'connection'));
       } catch {
         // Offline or connection pending
       }
@@ -269,11 +275,16 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const data = snapshot.data() as SiteSettings;
         setSiteSettings((prev) => {
           const updated = { ...prev, ...data };
+          if (!updated.logoUrl) {
+            updated.logoUrl = '/logo.svg';
+          }
           localStorage.setItem('km_site_settings', JSON.stringify(updated));
           return updated;
         });
       } else {
-        setDoc(siteSettingsDocRef, DEFAULT_SITE_SETTINGS, { merge: true }).catch((err) =>
+        const savedSettings = localStorage.getItem('km_site_settings');
+        const initialSettings = savedSettings ? { ...DEFAULT_SITE_SETTINGS, ...JSON.parse(savedSettings) } : DEFAULT_SITE_SETTINGS;
+        setDoc(siteSettingsDocRef, initialSettings, { merge: true }).catch((err) =>
           handleFirestoreError(err, OperationType.WRITE, 'app_settings/site')
         );
       }
@@ -287,11 +298,28 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (snapshot.exists()) {
         const data = snapshot.data();
         if (Array.isArray(data.items)) {
-          setServices(data.items);
-          localStorage.setItem('km_services', JSON.stringify(data.items));
+          // Sync default category text from SERVICE_CATEGORIES if item matches default id
+          const mergedItems = data.items.map((item: ServiceCategory) => {
+            const defaultMatch = SERVICE_CATEGORIES.find(s => s.id === item.id);
+            if (defaultMatch) {
+              return {
+                ...item,
+                title: defaultMatch.title,
+                fullDesc: defaultMatch.fullDesc,
+                detailedDesc: defaultMatch.detailedDesc,
+                numberedPoints: defaultMatch.numberedPoints,
+                middleText: defaultMatch.middleText
+              };
+            }
+            return item;
+          });
+          setServices(mergedItems);
+          localStorage.setItem('km_services', JSON.stringify(mergedItems));
         }
       } else {
-        setDoc(servicesDocRef, { items: SERVICE_CATEGORIES }, { merge: true }).catch((err) =>
+        const savedServices = localStorage.getItem('km_services');
+        const initialServices = savedServices ? JSON.parse(savedServices) : SERVICE_CATEGORIES;
+        setDoc(servicesDocRef, { items: initialServices }, { merge: true }).catch((err) =>
           handleFirestoreError(err, OperationType.WRITE, 'app_settings/services')
         );
       }
@@ -308,7 +336,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           localStorage.setItem('km_instagram_posts', JSON.stringify(data.items));
         }
       } else {
-        setDoc(instagramDocRef, { items: DEFAULT_INSTAGRAM_POSTS }, { merge: true }).catch((err) =>
+        const savedInsta = localStorage.getItem('km_instagram_posts');
+        const initialInsta = savedInsta ? JSON.parse(savedInsta) : DEFAULT_INSTAGRAM_POSTS;
+        setDoc(instagramDocRef, { items: initialInsta }, { merge: true }).catch((err) =>
           handleFirestoreError(err, OperationType.WRITE, 'app_settings/instagram')
         );
       }
@@ -325,7 +355,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           localStorage.setItem('km_faqs', JSON.stringify(data.items));
         }
       } else {
-        setDoc(faqsDocRef, { items: FAQ_ITEMS }, { merge: true }).catch((err) =>
+        const savedFaqs = localStorage.getItem('km_faqs');
+        const initialFaqs = savedFaqs ? JSON.parse(savedFaqs) : FAQ_ITEMS;
+        setDoc(faqsDocRef, { items: initialFaqs }, { merge: true }).catch((err) =>
           handleFirestoreError(err, OperationType.WRITE, 'app_settings/faqs')
         );
       }
@@ -342,7 +374,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           localStorage.setItem('km_testimonials', JSON.stringify(data.items));
         }
       } else {
-        setDoc(testimonialsDocRef, { items: TESTIMONIALS }, { merge: true }).catch((err) =>
+        const savedTestimonials = localStorage.getItem('km_testimonials');
+        const initialTestimonials = savedTestimonials ? JSON.parse(savedTestimonials) : TESTIMONIALS;
+        setDoc(testimonialsDocRef, { items: initialTestimonials }, { merge: true }).catch((err) =>
           handleFirestoreError(err, OperationType.WRITE, 'app_settings/testimonials')
         );
       }
@@ -359,7 +393,9 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           localStorage.setItem('km_clients', JSON.stringify(data.items));
         }
       } else {
-        setDoc(clientsDocRef, { items: DEFAULT_CLIENTS }, { merge: true }).catch((err) =>
+        const savedClients = localStorage.getItem('km_clients');
+        const initialClients = savedClients ? JSON.parse(savedClients) : DEFAULT_CLIENTS;
+        setDoc(clientsDocRef, { items: initialClients }, { merge: true }).catch((err) =>
           handleFirestoreError(err, OperationType.WRITE, 'app_settings/clients')
         );
       }

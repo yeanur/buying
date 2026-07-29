@@ -245,46 +245,14 @@ export const ServicesSection: React.FC = () => {
               })}
             </div>
 
-          {/* TABLE OF SERVICES & ITEMS */}
+          {/* POINTS AS PARAGRAPHS (NO SERIAL NUMBERS / NO TABLE) */}
           {activeCategory.numberedPoints && activeCategory.numberedPoints.length > 0 && (
-            <div className="space-y-3">
-              <h4 className="text-base font-black text-amber-950 flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-600" />
-                <span>{lang === 'ar' ? 'الأصناف والخدمات المتاحة:' : 'Available Items & Services:'}</span>
-              </h4>
-
-              <div className="overflow-x-auto rounded-2xl border border-amber-200/80 shadow-xs">
-                <table className="w-full text-right border-collapse text-xs sm:text-sm">
-                  <thead>
-                    <tr className="bg-amber-100/80 text-amber-950 font-black border-b border-amber-200">
-                      <th className="p-3.5 w-16 text-center">#</th>
-                      <th className="p-3.5">{lang === 'ar' ? 'نوع الأثاث / الخدمة' : 'Furniture / Service Type'}</th>
-                      <th className="p-3.5">{lang === 'ar' ? 'تفاصيل الخدمة والشراء بالمدينة المنورة' : 'Service & Purchase Details'}</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-amber-100 bg-amber-50/20">
-                    {activeCategory.numberedPoints.map((point, idx) => {
-                      const parts = point.split(' - ');
-                      const titlePart = parts[0] || point;
-                      const detailPart = parts.slice(1).join(' - ') || point;
-
-                      return (
-                        <tr key={idx} className="hover:bg-amber-100/40 transition-colors">
-                          <td className="p-3.5 text-center font-black text-amber-800 bg-amber-100/40">
-                            {idx + 1}
-                          </td>
-                          <td className="p-3.5 font-bold text-slate-900 max-w-xs">
-                            {titlePart}
-                          </td>
-                          <td className="p-3.5 text-slate-700 font-medium leading-relaxed">
-                            {detailPart}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+            <div className="space-y-4 text-slate-800 text-sm sm:text-base font-medium leading-relaxed sm:leading-loose">
+              {activeCategory.numberedPoints.map((point, idx) => (
+                <p key={idx} className="bg-amber-50/60 p-4 rounded-2xl border border-amber-200/60 text-slate-800 font-semibold leading-relaxed">
+                  {point}
+                </p>
+              ))}
             </div>
           )}
 

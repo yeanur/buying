@@ -40,13 +40,13 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdminModal }) => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-amber-800/80">
           
           {/* Brand Info */}
-          <div className="lg:col-span-4 space-y-4">
+          <div className="lg:col-span-5 space-y-4">
             <div className="flex items-center gap-3">
               {siteSettings.logoUrl ? (
                 <img
                   src={siteSettings.logoUrl}
                   alt={siteSettings.companyName || 'Logo'}
-                  className="w-10 h-10 rounded-xl object-cover shadow-md border border-amber-400/40 shrink-0 bg-white"
+                  className="w-10 h-10 rounded-xl object-contain p-0.5 shadow-md border border-amber-400/40 shrink-0 bg-white"
                   referrerPolicy="no-referrer"
                 />
               ) : (
@@ -69,23 +69,8 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdminModal }) => {
             </div>
           </div>
 
-          {/* Quick Links */}
-          <div className="lg:col-span-2 space-y-3">
-            <h4 className="font-extrabold text-white text-base border-b border-amber-800 pb-2">
-              {t.footer.linksTitle}
-            </h4>
-            <ul className="space-y-2 text-xs sm:text-sm text-amber-200/80 font-semibold">
-              <li><a href="#hero" onClick={(e) => handleNavClick(e, 'hero')} className="hover:text-amber-400 transition-colors cursor-pointer">{t.header.navHome}</a></li>
-              <li><a href="#services" onClick={(e) => handleNavClick(e, 'services')} className="hover:text-amber-400 transition-colors cursor-pointer">{t.header.navServices}</a></li>
-              <li><a href="#why-us" onClick={(e) => handleNavClick(e, 'why-us')} className="hover:text-amber-400 transition-colors cursor-pointer">{t.header.navWhyUs}</a></li>
-              <li><a href="#coverage" onClick={(e) => handleNavClick(e, 'coverage')} className="hover:text-amber-400 transition-colors cursor-pointer">{t.header.navCoverage}</a></li>
-              <li><a href="#faq" onClick={(e) => handleNavClick(e, 'faq')} className="hover:text-amber-400 transition-colors cursor-pointer">{t.header.navFAQ}</a></li>
-              <li><a href="#contact" onClick={(e) => handleNavClick(e, 'contact')} className="hover:text-amber-400 transition-colors cursor-pointer">{t.header.navContact}</a></li>
-            </ul>
-          </div>
-
           {/* Services Quick Links */}
-          <div className="lg:col-span-3 space-y-3">
+          <div className="lg:col-span-4 space-y-3">
             <h4 className="font-extrabold text-white text-base border-b border-amber-800 pb-2">
               {t.footer.servicesTitle}
             </h4>

@@ -86,7 +86,7 @@ export const Header: React.FC<HeaderProps> = ({ onOpenAdminModal }) => {
               <img
                 src={siteSettings.logoUrl}
                 alt={siteSettings.companyName || 'Logo'}
-                className="w-12 h-12 rounded-2xl object-cover shadow-md border border-amber-300/40 shrink-0 group-hover:scale-105 transition-transform duration-300 bg-white"
+                className="w-12 h-12 rounded-2xl object-contain p-0.5 shadow-md border border-amber-300/40 shrink-0 group-hover:scale-105 transition-transform duration-300 bg-white"
                 referrerPolicy="no-referrer"
               />
             ) : (

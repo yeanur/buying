@@ -201,7 +201,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAdminModal }) => {
               dir="ltr"
               className="text-amber-300 hover:text-white font-extrabold px-3.5 h-8 rounded-lg bg-amber-900/90 hover:bg-amber-800 border border-amber-700/60 transition-all inline-flex items-center justify-center text-center leading-none text-xs shadow-sm"
             >
-              <span className="leading-none text-center flex items-center justify-center">{siteSettings.developerCredit || 'Crafted by Kodaru'}</span>
+              <span className="leading-none text-center flex items-center justify-center">Crafted by Kodaru</span>
             </a>
 
             <span className="hidden sm:inline">•</span>

@@ -875,22 +875,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                       </div>
                     </div>
 
-                    {/* Mother Panel Exclusive Field: Developer Credit */}
-                    {isMother && (
-                      <div className="p-4 bg-amber-50/70 border border-amber-200 rounded-xl space-y-2">
-                        <label className="block text-xs font-extrabold text-amber-950 flex items-center gap-1.5">
-                          <ShieldCheck className="w-4 h-4 text-amber-600" />
-                          <span>Footer Developer Credit (Mother Panel Only)</span>
-                        </label>
-                        <input
-                          type="text"
-                          value={settingsForm.developerCredit}
-                          onChange={(e) => setSettingsForm({ ...settingsForm, developerCredit: e.target.value })}
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-amber-300 text-sm font-bold text-amber-900 bg-white focus:outline-none focus:border-amber-600"
-                        />
-                      </div>
-                    )}
-
                     <button
                       type="submit"
                       className="px-6 py-3 bg-amber-600 hover:bg-amber-700 text-white font-extrabold text-sm rounded-xl shadow-md flex items-center gap-2 cursor-pointer"

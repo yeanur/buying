@@ -4,14 +4,14 @@ import { useLanguage } from '../context/LanguageContext';
 import { useData } from '../context/DataContext';
 
 export const FloatingButtons: React.FC = () => {
-  const { dir, t, language } = useLanguage();
+  const { dir, t, lang } = useLanguage();
   const { siteSettings } = useData();
   const [isMinimized, setIsMinimized] = useState(false);
 
   const PHONE_NUMBER = siteSettings.phoneNumber || '0531218591';
   const WHATSAPP_URL = siteSettings.whatsappUrl || `https://wa.me/966${PHONE_NUMBER.replace(/^0/, '')}`;
 
-  const isArabic = language === 'ar';
+  const isArabic = lang === 'ar';
 
   return (
     <div className={`fixed bottom-6 ${dir === 'rtl' ? 'left-5' : 'right-5'} z-50 flex flex-col gap-3 items-center`}>

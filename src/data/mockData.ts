@@ -3,7 +3,7 @@ import { ServiceCategory, FAQItem, Testimonial, Neighborhood } from '../types';
 export const PHONE_NUMBER = "0531218591";
 export const PHONE_INT = "+966531218591";
 export const WHATSAPP_URL = "https://wa.me/966531218591";
-export const COMPANY_NAME = "قيصر مارت - شراء الأثاث المستعمل";
+export const COMPANY_NAME = "محلات المدينة للأثاث المستعمل";
 
 export const SERVICE_CATEGORIES: ServiceCategory[] = [
   {

@@ -172,7 +172,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
       setPassword('supermother123');
     } else if (loc.includes('client') || loc.includes('admin') || loc.includes('login')) {
       if (!email) {
-        setEmail('client@kaysarmart.com');
+        setEmail('client@madinahusedfurniture.com');
         setPassword('client123');
       }
     }
@@ -418,7 +418,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="client@kaysarmart.com"
+                    placeholder="client@madinahusedfurniture.com"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500"
                   />
                 </div>
@@ -465,10 +465,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                 <button
                   type="button"
                   onClick={() => {
-                    setEmail('client@kaysarmart.com');
+                    setEmail('client@madinahusedfurniture.com');
                     setPassword('client123');
                     setLoginError('');
-                    login('client@kaysarmart.com', 'client123');
+                    login('client@madinahusedfurniture.com', 'client123');
                   }}
                   className="w-full text-start bg-white hover:bg-amber-100/60 p-2.5 rounded-lg border border-amber-300 transition-all cursor-pointer group shadow-2xs"
                 >
@@ -478,7 +478,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                     </p>
                     <span className="text-[10px] bg-amber-600 text-white font-bold px-2 py-0.5 rounded-md group-hover:bg-amber-700">Login ➔</span>
                   </div>
-                  <p className="font-mono text-[11px] text-slate-600 mt-1">Email: <span className="font-bold text-slate-900">client@kaysarmart.com</span> | Pass: <span className="font-bold text-slate-900">client123</span></p>
+                  <p className="font-mono text-[11px] text-slate-600 mt-1">Email: <span className="font-bold text-slate-900">client@madinahusedfurniture.com</span> | Pass: <span className="font-bold text-slate-900">client123</span></p>
                 </button>
               </div>
 
@@ -767,7 +767,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                           type="email"
                           value={settingsForm.email || ''}
                           onChange={(e) => setSettingsForm({ ...settingsForm, email: e.target.value })}
-                          placeholder="info@buysfurniture.com"
+                          placeholder="Info@madinahusedfurniture.com"
                           className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-800 focus:outline-none focus:border-amber-500"
                         />
                       </div>

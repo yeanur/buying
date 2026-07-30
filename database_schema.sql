@@ -1,8 +1,8 @@
--- MySQL Database Schema for KaysarMart Website
+-- MySQL Database Schema for Madinah Used Furniture Website
 -- Import this SQL file directly into phpMyAdmin or MySQL Workbench
 
--- CREATE DATABASE IF NOT EXISTS `kaysarmart_db` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
--- USE `kaysarmart_db`;
+-- CREATE DATABASE IF NOT EXISTS `madinahusedfurniture_db` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+-- USE `madinahusedfurniture_db`;
 
 -- 1. Site Settings Table
 CREATE TABLE IF NOT EXISTS `site_settings` (
@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS `site_settings` (
 
 -- Insert default site settings
 INSERT INTO `site_settings` (`id`, `companyName`, `phoneNumber`, `phoneInt`, `whatsappUrl`, `email`, `logoUrl`, `facebookUrl`, `youtubeUrl`, `xUrl`, `instagramUrl`, `instagramHandle`, `instagramFollowers`, `instagramPostsCount`, `developerCredit`, `isMaintenanceMode`, `maintenanceMessage`) 
-VALUES (1, 'قيصر مارت', '0531218591', '966531218591', 'https://wa.me/966531218591', 'info@buysfurniture.com', '', 'https://www.facebook.com/shiraalathath', 'https://www.youtube.com/@buysfurnitures', 'https://x.com/furnituresbuy', 'https://www.instagram.com/buysfurniture/', 'buysfurniture', '2,644', '878', 'Crafted by Kodaru', 0, 'الموقع قيد الصيانة حالياً لتقديم خدمة أفضل وميزات جديدة. سنعود قريباً!')
+VALUES (1, 'محلات المدينة للأثاث المستعمل', '0531218591', '966531218591', 'https://wa.me/966531218591', 'Info@madinahusedfurniture.com', '', 'https://www.facebook.com/shiraalathath', 'https://www.youtube.com/@buysfurnitures', 'https://x.com/furnituresbuy', 'https://www.instagram.com/buysfurniture/', 'buysfurniture', '2,644', '878', 'Crafted by Kodaru', 0, 'الموقع قيد الصيانة حالياً لتقديم خدمة أفضل وميزات جديدة. سنعود قريباً!')
 ON DUPLICATE KEY UPDATE `id`=`id`;
 
 -- 2. Services Table
@@ -86,5 +86,5 @@ CREATE TABLE IF NOT EXISTS `clients` (
 
 -- Insert default client admin account
 INSERT INTO `clients` (`id`, `clientName`, `email`, `password`, `phone`, `status`, `createdAt`)
-VALUES ('client-1', 'قيصر مارت - فرع المدينة', 'client@kaysarmart.com', 'client123', '0531218591', 'active', '2026-01-15')
+VALUES ('client-1', 'محلات المدينة للأثاث المستعمل', 'client@madinahusedfurniture.com', 'client123', '0531218591', 'active', '2026-01-15')
 ON DUPLICATE KEY UPDATE `id`=`id`;

@@ -40,7 +40,7 @@ export const MaintenanceScreen: React.FC = () => {
           )}
           <div>
             <h1 className="font-extrabold text-base sm:text-lg text-amber-200 leading-tight">
-              {siteSettings.companyName || 'محلات قيصر مارت'}
+              {siteSettings.companyName || 'محلات المدينة للأثاث المستعمل'}
             </h1>
             <p className="text-[11px] text-amber-400/80 font-medium">
               {isAr ? 'شراء الأثاث المستعمل بالمدينة المنورة' : 'Used Furniture Buying in Medina'}
@@ -112,7 +112,7 @@ export const MaintenanceScreen: React.FC = () => {
 
       {/* Footer */}
       <footer className="max-w-5xl mx-auto w-full pt-6 border-t border-amber-800/40 text-center text-xs text-amber-400/70 font-medium flex flex-col sm:flex-row items-center justify-center sm:justify-between gap-3 relative z-10">
-        <p>{isAr ? 'جميع الحقوق محفوظة © محلات قيصر مارت' : 'All Rights Reserved © Kaysar Mart'}</p>
+        <p>{isAr ? 'جميع الحقوق محفوظة © محلات المدينة للأثاث المستعمل' : 'All Rights Reserved © Madinah Used Furniture'}</p>
       </footer>
     </div>
   );

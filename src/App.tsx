@@ -27,10 +27,10 @@ function MainApp() {
   // Dynamic page title & metadata update based on siteSettings
   useEffect(() => {
     if (siteSettings?.phoneNumber) {
-      document.title = `شراء الاثاث المستعمل بالمدينة المنورة | ${siteSettings.phoneNumber} | ${siteSettings.companyName || 'محلات قيصر مارت'}`;
+      document.title = `شراء الاثاث المستعمل بالمدينة المنورة | ${siteSettings.phoneNumber} | ${siteSettings.companyName || 'محلات المدينة للأثاث المستعمل'}`;
       const metaDesc = document.querySelector('meta[name="description"]');
       if (metaDesc) {
-        metaDesc.setAttribute('content', `${siteSettings.companyName || 'محلات قيصر مارت'} لشراء الاثاث المستعمل بالمدينة المنورة بأعلى الأسعار. اتصل بنا الآن ${siteSettings.phoneNumber} لتقييم أثاثك فوراً.`);
+        metaDesc.setAttribute('content', `${siteSettings.companyName || 'محلات المدينة للأثاث المستعمل'} لشراء الاثاث المستعمل بالمدينة المنورة بأعلى الأسعار. اتصل بنا الآن ${siteSettings.phoneNumber} لتقييم أثاثك فوراً.`);
       }
     }
   }, [siteSettings]);

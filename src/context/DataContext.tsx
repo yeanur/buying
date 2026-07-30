@@ -78,7 +78,7 @@ const DEFAULT_SITE_SETTINGS: SiteSettings = {
   phoneNumber: PHONE_NUMBER,
   phoneInt: PHONE_INT,
   whatsappUrl: WHATSAPP_URL,
-  email: 'info@buysfurniture.com',
+  email: 'Info@madinahusedfurniture.com',
   logoUrl: '/logo.svg',
   facebookUrl: 'https://www.facebook.com/shiraalathath',
   youtubeUrl: 'https://www.youtube.com/@buysfurnitures',
@@ -149,8 +149,8 @@ const DEFAULT_INSTAGRAM_POSTS: InstagramPost[] = [
 const DEFAULT_CLIENTS: ClientAccount[] = [
   {
     id: 'client-1',
-    clientName: 'قيصر مارت - فرع المدينة',
-    email: 'client@kaysarmart.com',
+    clientName: 'محلات المدينة للأثاث المستعمل',
+    email: 'client@madinahusedfurniture.com',
     password: 'client123',
     phone: '0531218591',
     status: 'active',
@@ -213,8 +213,11 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (saved) {
       try {
         const parsed = JSON.parse(saved);
-        if (parsed.companyName === 'محلات قيصر مارت لشراء الأثاث المستعمل') {
+        if (!parsed.companyName || parsed.companyName.includes('قيصر') || parsed.companyName.includes('Kaysar') || parsed.companyName.includes('Madinah')) {
           parsed.companyName = COMPANY_NAME;
+        }
+        if (!parsed.email || parsed.email.includes('buysfurniture')) {
+          parsed.email = 'Info@madinahusedfurniture.com';
         }
         return { ...DEFAULT_SITE_SETTINGS, ...parsed };
       } catch (e) {
@@ -278,12 +281,21 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
           if (!updated.logoUrl) {
             updated.logoUrl = '/logo.svg';
           }
+          if (!updated.companyName || updated.companyName.includes('قيصر') || updated.companyName.includes('Kaysar') || updated.companyName.includes('Madinah')) {
+            updated.companyName = COMPANY_NAME;
+            setDoc(siteSettingsDocRef, { companyName: COMPANY_NAME }, { merge: true }).catch(() => {});
+          }
+          if (!updated.email || updated.email.includes('buysfurniture')) {
+            updated.email = 'Info@madinahusedfurniture.com';
+            setDoc(siteSettingsDocRef, { email: 'Info@madinahusedfurniture.com' }, { merge: true }).catch(() => {});
+          }
           localStorage.setItem('km_site_settings', JSON.stringify(updated));
           return updated;
         });
       } else {
         const savedSettings = localStorage.getItem('km_site_settings');
         const initialSettings = savedSettings ? { ...DEFAULT_SITE_SETTINGS, ...JSON.parse(savedSettings) } : DEFAULT_SITE_SETTINGS;
+        initialSettings.email = 'Info@madinahusedfurniture.com';
         setDoc(siteSettingsDocRef, initialSettings, { merge: true }).catch((err) =>
           handleFirestoreError(err, OperationType.WRITE, 'app_settings/site')
         );

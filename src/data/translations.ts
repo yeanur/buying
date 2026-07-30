@@ -227,7 +227,7 @@ export const translations: Record<Language, Translations> = {
       freeRemoval: 'فك ونقل مجاني 100% بدون أي تكلفة عليك'
     },
     header: {
-      brandName: 'قيصر مارت - شراء الأثاث المستعمل',
+      brandName: 'محلات المدينة للأثاث المستعمل',
       brandSub: 'أعلى أسعار حراج المدينة',
       navHome: 'الرئيسية',
       navQuick: 'الوصول السريع',
@@ -242,7 +242,7 @@ export const translations: Record<Language, Translations> = {
       langToggle: 'English'
     },
     hero: {
-      badge: 'المحلات الأولى والشركة المعتمدة لشراء الأثاث المستعمل - قيصر مارت بالمدينة المنورة',
+      badge: 'المحلات الأولى والشركة المعتمدة لشراء الأثاث المستعمل - محلات المدينة للأثاث المستعمل بالمدينة المنورة',
       titlePart1: 'شراء الاثاث المستعمل',
       titlePart2: 'بالمدينة المنورة بأعلى سعر كاش فوري',
       desc: 'تعتبر خدمة شراء الأثاث المستعمل بالمدينة المنورة الحل الأفضل والأسرع للتخلص من العفش القديم والمكيفات والمطابخ والغرف بأعلى تقييم بدون بخس. نصلك أينما كنت في المدينة مع توفير فنيين ونقل مجاني بالكامل والدفع كاش فوري قبل التحميل.',
@@ -414,7 +414,7 @@ export const translations: Record<Language, Translations> = {
       ]
     },
     whyUs: {
-      badge: 'مميزات محلات قيصر مارت بالمدينة المنورة',
+      badge: 'مميزات محلات المدينة للأثاث المستعمل بالمدينة المنورة',
       title: 'لماذا نحن الخيار الأفضل لشراء أثاثك المستعمل بالمدينة؟',
       subtitle: 'نلتزم التزاماً كاملاً بالأمانة، السرعة، والتقييم العادل الذي يرضي عملاءنا في جميع أحياء المدينة المنورة.',
       card1Title: 'أعلى تقييم ودفع كاش فوري',
@@ -553,14 +553,14 @@ export const translations: Record<Language, Translations> = {
       waTooltip: 'واتساب مباشر لتشخيص وصور الأثاث'
     },
     footer: {
-      aboutText: 'محلات قيصر مارت المتخصصة في شراء وتثمين كافة أنواع الأثاث المستعمل، المكيفات، غرف النوم، المطابخ، ومعدات الفنادق والمطاعم والسكراب بالمدينة المنورة بأعلى الأسعار كاش فوري.',
+      aboutText: 'محلات المدينة للأثاث المستعمل (Madinah Used Furniture) المتخصصة في شراء وتثمين كافة أنواع الأثاث المستعمل، المكيفات، غرف النوم، المطابخ، ومعدات الفنادق والمطاعم والسكراب بالمدينة المنورة بأعلى الأسعار كاش فوري.',
       freeTag: 'فك ونقل مجاني 100% في كافة الأحياء',
       linksTitle: 'استكشف الموقع',
       servicesTitle: 'أقسام الشراء الرئيسية',
       contactTitle: 'تواصل معنا مباشرة',
       directCall: '0531218591',
       directWa: 'واتساب: 0531218591',
-      rights: '© 2026 جميع الحقوق محفوظة - محلات قيصر مارت لشراء الأثاث المستعمل بالمدينة المنورة.',
+      rights: '© 2026 جميع الحقوق محفوظة - محلات المدينة للأثاث المستعمل (Madinah Used Furniture) بالمدينة المنورة.',
       guarantee: 'خدمة معتمدة وسريعة 100%'
     }
   },
@@ -572,7 +572,7 @@ export const translations: Record<Language, Translations> = {
       freeRemoval: '100% Free Disassembly & Transport'
     },
     header: {
-      brandName: 'Kaysar Mart Furniture',
+      brandName: 'Madinah Used Furniture',
       brandSub: 'Top prices in Medina Haraj',
       navHome: 'Home',
       navQuick: 'Quick Access',
@@ -587,7 +587,7 @@ export const translations: Record<Language, Translations> = {
       langToggle: 'العربية'
     },
     hero: {
-      badge: 'Certified #1 Kaysar Mart Store for Buying Used Furniture in Medina',
+      badge: 'Certified #1 Store for Buying Used Furniture in Medina - Madinah Used Furniture',
       titlePart1: 'Buying Used Furniture',
       titlePart2: 'in Medina at Highest Instant Cash Price',
       desc: 'The best and fastest service to sell your used furniture, air conditioners, kitchens, and bedroom sets in Medina at top market evaluation. We reach you anywhere in Medina with free expert disassembly, transport, and instant cash payment on the spot.',
@@ -759,7 +759,7 @@ export const translations: Record<Language, Translations> = {
       ]
     },
     whyUs: {
-      badge: 'Kaysar Mart Store Advantages in Medina',
+      badge: 'Madinah Used Furniture Advantages in Medina',
       title: 'Why Are We the Best Choice for Selling Your Used Furniture in Medina?',
       subtitle: 'We are committed to honesty, speed, and fair pricing that satisfies all our clients across Medina districts.',
       card1Title: 'Highest Valuation & Instant Cash',
@@ -898,14 +898,14 @@ export const translations: Record<Language, Translations> = {
       waTooltip: 'Direct WhatsApp for Photo Evaluation'
     },
     footer: {
-      aboutText: 'Kaysar Mart is the #1 certified company specialized in evaluating and buying used furniture, ACs, bedroom sets, kitchens, hotel gear, restaurant equipment, and scrap in Medina at top instant cash rates.',
+      aboutText: 'Madinah Used Furniture is the #1 certified company specialized in evaluating and buying used furniture, ACs, bedroom sets, kitchens, hotel gear, restaurant equipment, and scrap in Medina at top instant cash rates.',
       freeTag: '100% Free Disassembly & Transport in All Districts',
       linksTitle: 'Explore Site',
       servicesTitle: 'Main Buying Categories',
       contactTitle: 'Contact Us Directly',
       directCall: '0531218591',
       directWa: 'WhatsApp: 0531218591',
-      rights: '© 2026 All Rights Reserved - Kaysar Mart Used Furniture Buying Stores in Medina.',
+      rights: '© 2026 All Rights Reserved - Madinah Used Furniture Buying Stores in Medina.',
       guarantee: '100% Fast & Certified Service'
     }
   }

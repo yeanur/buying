@@ -17,60 +17,6 @@ import {
   FAQ_ITEMS,
   TESTIMONIALS
 } from '../data/mockData';
-import { db, auth } from '../firebase';
-import { doc, onSnapshot, setDoc, getDoc } from 'firebase/firestore';
-
-enum OperationType {
-  CREATE = 'create',
-  UPDATE = 'update',
-  DELETE = 'delete',
-  LIST = 'list',
-  GET = 'get',
-  WRITE = 'write',
-}
-
-interface FirestoreErrorInfo {
-  error: string;
-  operationType: OperationType;
-  path: string | null;
-  authInfo: {
-    userId?: string | null;
-    email?: string | null;
-    emailVerified?: boolean | null;
-    isAnonymous?: boolean | null;
-    tenantId?: string | null;
-    providerInfo?: {
-      providerId?: string | null;
-      email?: string | null;
-    }[];
-  };
-}
-
-function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null) {
-  const errMsg = error instanceof Error ? error.message : String(error);
-  // Ignore benign offline / network connection timeout logs
-  if (errMsg.includes('offline') || errMsg.includes('Could not reach Cloud Firestore backend') || errMsg.includes('unreachable')) {
-    console.info(`[Firestore ${operationType} on ${path}]: Operating in offline/cached mode.`);
-    return;
-  }
-  const errInfo: FirestoreErrorInfo = {
-    error: errMsg,
-    authInfo: {
-      userId: auth.currentUser?.uid,
-      email: auth.currentUser?.email,
-      emailVerified: auth.currentUser?.emailVerified,
-      isAnonymous: auth.currentUser?.isAnonymous,
-      tenantId: auth.currentUser?.tenantId,
-      providerInfo: auth.currentUser?.providerData?.map((p) => ({
-        providerId: p.providerId,
-        email: p.email,
-      })) || []
-    },
-    operationType,
-    path
-  };
-  console.warn(`[Firestore ${operationType} on ${path}]:`, errInfo.error);
-}
 
 // Default initial site settings
 const DEFAULT_SITE_SETTINGS: SiteSettings = {
@@ -80,6 +26,7 @@ const DEFAULT_SITE_SETTINGS: SiteSettings = {
   whatsappUrl: WHATSAPP_URL,
   email: 'Info@madinahusedfurniture.com',
   logoUrl: '/logo.svg',
+  heroImageUrl: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=82&fm=webp',
   facebookUrl: 'https://www.facebook.com/shiraalathath',
   youtubeUrl: 'https://www.youtube.com/@buysfurnitures',
   xUrl: 'https://x.com/furnituresbuy',
@@ -257,171 +204,106 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return saved ? JSON.parse(saved) : null;
   });
 
-  // 1. Test Firestore Connection on boot
+  // 1. Load & Sync from Database / Backend API (Global Sync for all users worldwide)
   useEffect(() => {
-    async function testConnection() {
+    async function loadDataFromDatabase() {
       try {
-        await getDoc(doc(db, 'test', 'connection'));
-      } catch {
-        // Offline or connection pending
+        let data: any = null;
+        const timestamp = Date.now();
+        try {
+          const phpResp = await fetch(`/php/api.php?action=get_data&t=${timestamp}`, {
+            cache: 'no-store',
+            headers: { 'Cache-Control': 'no-cache, no-store' }
+          });
+          if (phpResp.ok) {
+            const contentType = phpResp.headers.get('content-type');
+            if (contentType && contentType.includes('application/json')) {
+              data = await phpResp.json();
+            }
+          }
+        } catch (_) {}
+
+        if (!data || !data.status) {
+          try {
+            const apiResp = await fetch(`/api/data?t=${timestamp}`, { cache: 'no-store' });
+            if (apiResp.ok) {
+              const contentType = apiResp.headers.get('content-type');
+              if (contentType && contentType.includes('application/json')) {
+                data = await apiResp.json();
+              }
+            }
+          } catch (_) {}
+        }
+
+        if (data) {
+          if (data.siteSettings && typeof data.siteSettings === 'object') {
+            setSiteSettings(data.siteSettings);
+            localStorage.setItem('km_site_settings', JSON.stringify(data.siteSettings));
+          }
+          if (Array.isArray(data.services) && data.services.length > 0) {
+            const normalizedServices = data.services.map((srv: any) => {
+              const fullDesc = srv.fullDesc || srv.fullDescription || srv.detailedDesc || srv.shortDesc || srv.title || '';
+              const shortDesc = srv.shortDesc || srv.shortDescription || srv.title || '';
+              const icon = srv.iconName || srv.icon || 'Wind';
+              const gallery = Array.isArray(srv.galleryImages) && srv.galleryImages.length > 0 
+                ? srv.galleryImages 
+                : (srv.imageUrl ? [srv.imageUrl] : []);
+
+              return {
+                id: srv.id,
+                title: srv.title,
+                shortDesc,
+                fullDesc,
+                detailedDesc: srv.detailedDesc || fullDesc,
+                middleText: srv.middleText || '',
+                concludingText: srv.concludingText || '',
+                iconName: icon,
+                icon,
+                imageUrl: srv.imageUrl || '',
+                features: Array.isArray(srv.features) && srv.features.length > 0 ? srv.features : ['شراء فوري', 'دفع كاش', 'نقل مجاني'],
+                itemsList: Array.isArray(srv.itemsList) && srv.itemsList.length > 0 ? srv.itemsList : ['معاينة وفك مجاني', 'دفع كاش فوري', 'نقل بدون رسوم'],
+                numberedPoints: Array.isArray(srv.numberedPoints) ? srv.numberedPoints : [],
+                galleryImages: gallery
+              };
+            });
+            setServices(normalizedServices);
+            localStorage.setItem('km_services', JSON.stringify(normalizedServices));
+          }
+          if (Array.isArray(data.faqs) && data.faqs.length > 0) {
+            setFaqs(data.faqs);
+            localStorage.setItem('km_faqs', JSON.stringify(data.faqs));
+          }
+          if (Array.isArray(data.testimonials) && data.testimonials.length > 0) {
+            setTestimonials(data.testimonials);
+            localStorage.setItem('km_testimonials', JSON.stringify(data.testimonials));
+          }
+          if (Array.isArray(data.instagramPosts) && data.instagramPosts.length > 0) {
+            setInstagramPosts(data.instagramPosts);
+            localStorage.setItem('km_instagram_posts', JSON.stringify(data.instagramPosts));
+          }
+          if (Array.isArray(data.clients) && data.clients.length > 0) {
+            setClients(data.clients);
+            localStorage.setItem('km_clients', JSON.stringify(data.clients));
+          }
+        }
+      } catch (err) {
+        console.warn('Database load sync notice:', err);
       }
     }
-    testConnection();
-  }, []);
 
-  // 2. Real-time Firestore Listeners (onSnapshot) for instant global cross-device synchronization
-  useEffect(() => {
-    const siteSettingsDocRef = doc(db, 'app_settings', 'site');
-    const unsubSite = onSnapshot(siteSettingsDocRef, (snapshot) => {
-      if (snapshot.metadata.hasPendingWrites) return;
-      if (snapshot.exists()) {
-        const data = snapshot.data() as SiteSettings;
-        setSiteSettings((prev) => {
-          const updated = { ...prev, ...data };
-          if (!updated.logoUrl) {
-            updated.logoUrl = '/logo.svg';
-          }
-          if (!updated.companyName || updated.companyName.includes('قيصر') || updated.companyName.includes('Kaysar') || updated.companyName.includes('Madinah')) {
-            updated.companyName = COMPANY_NAME;
-            setDoc(siteSettingsDocRef, { companyName: COMPANY_NAME }, { merge: true }).catch(() => {});
-          }
-          if (!updated.email || updated.email.includes('buysfurniture')) {
-            updated.email = 'Info@madinahusedfurniture.com';
-            setDoc(siteSettingsDocRef, { email: 'Info@madinahusedfurniture.com' }, { merge: true }).catch(() => {});
-          }
-          localStorage.setItem('km_site_settings', JSON.stringify(updated));
-          return updated;
-        });
-      } else {
-        const savedSettings = localStorage.getItem('km_site_settings');
-        const initialSettings = savedSettings ? { ...DEFAULT_SITE_SETTINGS, ...JSON.parse(savedSettings) } : DEFAULT_SITE_SETTINGS;
-        initialSettings.email = 'Info@madinahusedfurniture.com';
-        setDoc(siteSettingsDocRef, initialSettings, { merge: true }).catch((err) =>
-          handleFirestoreError(err, OperationType.WRITE, 'app_settings/site')
-        );
-      }
-    }, (error) => {
-      handleFirestoreError(error, OperationType.GET, 'app_settings/site');
-    });
+    // Load immediately on mount
+    loadDataFromDatabase();
 
-    const servicesDocRef = doc(db, 'app_settings', 'services');
-    const unsubServices = onSnapshot(servicesDocRef, (snapshot) => {
-      if (snapshot.metadata.hasPendingWrites) return;
-      if (snapshot.exists()) {
-        const data = snapshot.data();
-        if (Array.isArray(data.items)) {
-          // Sync default category text from SERVICE_CATEGORIES if item matches default id
-          const mergedItems = data.items.map((item: ServiceCategory) => {
-            const defaultMatch = SERVICE_CATEGORIES.find(s => s.id === item.id);
-            if (defaultMatch) {
-              return {
-                ...item,
-                title: defaultMatch.title,
-                fullDesc: defaultMatch.fullDesc,
-                detailedDesc: defaultMatch.detailedDesc,
-                numberedPoints: defaultMatch.numberedPoints,
-                middleText: defaultMatch.middleText
-              };
-            }
-            return item;
-          });
-          setServices(mergedItems);
-          localStorage.setItem('km_services', JSON.stringify(mergedItems));
-        }
-      } else {
-        const savedServices = localStorage.getItem('km_services');
-        const initialServices = savedServices ? JSON.parse(savedServices) : SERVICE_CATEGORIES;
-        setDoc(servicesDocRef, { items: initialServices }, { merge: true }).catch((err) =>
-          handleFirestoreError(err, OperationType.WRITE, 'app_settings/services')
-        );
-      }
-    }, (error) => {
-      handleFirestoreError(error, OperationType.GET, 'app_settings/services');
-    });
+    // Auto-poll every 10 seconds for real-time updates on all devices
+    const pollInterval = setInterval(loadDataFromDatabase, 10000);
 
-    const instagramDocRef = doc(db, 'app_settings', 'instagram');
-    const unsubInstagram = onSnapshot(instagramDocRef, (snapshot) => {
-      if (snapshot.exists()) {
-        const data = snapshot.data();
-        if (Array.isArray(data.items)) {
-          setInstagramPosts(data.items);
-          localStorage.setItem('km_instagram_posts', JSON.stringify(data.items));
-        }
-      } else {
-        const savedInsta = localStorage.getItem('km_instagram_posts');
-        const initialInsta = savedInsta ? JSON.parse(savedInsta) : DEFAULT_INSTAGRAM_POSTS;
-        setDoc(instagramDocRef, { items: initialInsta }, { merge: true }).catch((err) =>
-          handleFirestoreError(err, OperationType.WRITE, 'app_settings/instagram')
-        );
-      }
-    }, (error) => {
-      handleFirestoreError(error, OperationType.GET, 'app_settings/instagram');
-    });
-
-    const faqsDocRef = doc(db, 'app_settings', 'faqs');
-    const unsubFaqs = onSnapshot(faqsDocRef, (snapshot) => {
-      if (snapshot.exists()) {
-        const data = snapshot.data();
-        if (Array.isArray(data.items)) {
-          setFaqs(data.items);
-          localStorage.setItem('km_faqs', JSON.stringify(data.items));
-        }
-      } else {
-        const savedFaqs = localStorage.getItem('km_faqs');
-        const initialFaqs = savedFaqs ? JSON.parse(savedFaqs) : FAQ_ITEMS;
-        setDoc(faqsDocRef, { items: initialFaqs }, { merge: true }).catch((err) =>
-          handleFirestoreError(err, OperationType.WRITE, 'app_settings/faqs')
-        );
-      }
-    }, (error) => {
-      handleFirestoreError(error, OperationType.GET, 'app_settings/faqs');
-    });
-
-    const testimonialsDocRef = doc(db, 'app_settings', 'testimonials');
-    const unsubTestimonials = onSnapshot(testimonialsDocRef, (snapshot) => {
-      if (snapshot.exists()) {
-        const data = snapshot.data();
-        if (Array.isArray(data.items)) {
-          setTestimonials(data.items);
-          localStorage.setItem('km_testimonials', JSON.stringify(data.items));
-        }
-      } else {
-        const savedTestimonials = localStorage.getItem('km_testimonials');
-        const initialTestimonials = savedTestimonials ? JSON.parse(savedTestimonials) : TESTIMONIALS;
-        setDoc(testimonialsDocRef, { items: initialTestimonials }, { merge: true }).catch((err) =>
-          handleFirestoreError(err, OperationType.WRITE, 'app_settings/testimonials')
-        );
-      }
-    }, (error) => {
-      handleFirestoreError(error, OperationType.GET, 'app_settings/testimonials');
-    });
-
-    const clientsDocRef = doc(db, 'app_settings', 'clients');
-    const unsubClients = onSnapshot(clientsDocRef, (snapshot) => {
-      if (snapshot.exists()) {
-        const data = snapshot.data();
-        if (Array.isArray(data.items)) {
-          setClients(data.items);
-          localStorage.setItem('km_clients', JSON.stringify(data.items));
-        }
-      } else {
-        const savedClients = localStorage.getItem('km_clients');
-        const initialClients = savedClients ? JSON.parse(savedClients) : DEFAULT_CLIENTS;
-        setDoc(clientsDocRef, { items: initialClients }, { merge: true }).catch((err) =>
-          handleFirestoreError(err, OperationType.WRITE, 'app_settings/clients')
-        );
-      }
-    }, (error) => {
-      handleFirestoreError(error, OperationType.GET, 'app_settings/clients');
-    });
+    // Refetch when user switches back to window/tab
+    const handleFocus = () => loadDataFromDatabase();
+    window.addEventListener('focus', handleFocus);
 
     return () => {
-      unsubSite();
-      unsubServices();
-      unsubInstagram();
-      unsubFaqs();
-      unsubTestimonials();
-      unsubClients();
+      clearInterval(pollInterval);
+      window.removeEventListener('focus', handleFocus);
     };
   }, []);
 
@@ -514,7 +396,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCurrentUser(null);
   };
 
-  // Helper to persist updates directly to LocalStorage, Firestore cloud DB, Express API, and BroadcastChannel
+  // Helper to persist updates directly to Database via APIs, LocalStorage and BroadcastChannel
   const saveSiteSettingsLocally = async (newSettings: SiteSettings) => {
     localStorage.setItem('km_site_settings', JSON.stringify(newSettings));
     broadcastUpdate('SYNC_SITE_SETTINGS', newSettings);
@@ -523,62 +405,87 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(newSettings)
     }).catch(() => {});
-    try {
-      await setDoc(doc(db, 'app_settings', 'site'), newSettings, { merge: true });
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, 'app_settings/site');
-    }
+    fetch('/php/api.php?action=save_settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newSettings)
+    }).catch(() => {});
   };
 
   const saveServicesLocally = async (newItems: ServiceCategory[]) => {
     localStorage.setItem('km_services', JSON.stringify(newItems));
     localStorage.setItem('km_services_updated_at', String(Date.now()));
     broadcastUpdate('SYNC_SERVICES', newItems);
-    try {
-      await setDoc(doc(db, 'app_settings', 'services'), { items: newItems }, { merge: true });
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, 'app_settings/services');
-    }
+    fetch('/api/save-services', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newItems)
+    }).catch(() => {});
+    fetch('/php/api.php?action=save_services', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newItems)
+    }).catch(() => {});
   };
 
   const saveInstagramLocally = async (newItems: InstagramPost[]) => {
     localStorage.setItem('km_instagram_posts', JSON.stringify(newItems));
     broadcastUpdate('SYNC_INSTAGRAM', newItems);
-    try {
-      await setDoc(doc(db, 'app_settings', 'instagram'), { items: newItems }, { merge: true });
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, 'app_settings/instagram');
-    }
+    fetch('/api/save-instagram', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newItems)
+    }).catch(() => {});
+    fetch('/php/api.php?action=save_instagram', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newItems)
+    }).catch(() => {});
   };
 
   const saveFaqsLocally = async (newItems: FAQItem[]) => {
     localStorage.setItem('km_faqs', JSON.stringify(newItems));
     broadcastUpdate('SYNC_FAQS', newItems);
-    try {
-      await setDoc(doc(db, 'app_settings', 'faqs'), { items: newItems }, { merge: true });
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, 'app_settings/faqs');
-    }
+    fetch('/api/save-faqs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newItems)
+    }).catch(() => {});
+    fetch('/php/api.php?action=save_faqs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newItems)
+    }).catch(() => {});
   };
 
   const saveTestimonialsLocally = async (newItems: Testimonial[]) => {
     localStorage.setItem('km_testimonials', JSON.stringify(newItems));
     broadcastUpdate('SYNC_TESTIMONIALS', newItems);
-    try {
-      await setDoc(doc(db, 'app_settings', 'testimonials'), { items: newItems }, { merge: true });
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, 'app_settings/testimonials');
-    }
+    fetch('/api/save-testimonials', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newItems)
+    }).catch(() => {});
+    fetch('/php/api.php?action=save_testimonials', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newItems)
+    }).catch(() => {});
   };
 
   const saveClientsLocally = async (newItems: ClientAccount[]) => {
     localStorage.setItem('km_clients', JSON.stringify(newItems));
     broadcastUpdate('SYNC_CLIENTS', newItems);
-    try {
-      await setDoc(doc(db, 'app_settings', 'clients'), { items: newItems }, { merge: true });
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, 'app_settings/clients');
-    }
+    fetch('/api/save-clients', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newItems)
+    }).catch(() => {});
+    fetch('/php/api.php?action=save_clients', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newItems)
+    }).catch(() => {});
   };
 
   const updateSiteSettings = (settings: Partial<SiteSettings>) => {

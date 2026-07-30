@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { useData } from '../../context/DataContext';
 import { InstagramPost, ServiceCategory, FAQItem, Testimonial, ClientAccount } from '../../types';
+import { SERVICE_CATEGORIES } from '../../data/mockData';
 import { ImageInputControl } from './ImageInputControl';
 import { compressImage } from '../../utils/imageCompressor';
 
@@ -161,6 +162,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
 
   // Client Account Form (Mother Panel)
   const [newClient, setNewClient] = useState({ clientName: '', email: '', password: '', phone: '', status: 'active' as const });
+  const [editingClient, setEditingClient] = useState<ClientAccount | null>(null);
   const [showAddClient, setShowAddClient] = useState(false);
 
   // Reset login form fields when modal opens
@@ -525,21 +527,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
 
               {/* Bottom Admin Actions */}
               <div className="pt-2 md:border-t md:border-slate-200 flex flex-col gap-2 w-full mt-auto">
-                {isMother && (
-                  <button
-                    onClick={() => {
-                      if (confirm('Reset all data back to default initial values? This cannot be undone.')) {
-                        resetToDefaults();
-                        setSettingsForm(siteSettings);
-                      }
-                    }}
-                    className="w-full py-2 px-3 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                    <span>Reset All Data</span>
-                  </button>
-                )}
-
                 <button
                   onClick={logout}
                   className="w-full py-2 px-3 bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
@@ -702,6 +689,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                         placeholder="https://images.unsplash.com/..."
                       />
                     )}
+
+                    {/* Hero Section Main Banner Image Control */}
+                    <ImageInputControl
+                      label="Hero Section Main Banner Image (صورة واجهة الموقع الرئيسية / الهيرو)"
+                      value={settingsForm.heroImageUrl || ''}
+                      onChange={(url) => setSettingsForm({ ...settingsForm, heroImageUrl: url })}
+                      recommendedText="1200x800 بكسل أو أعلى | يمكنك رفع صورة من جهازك أو وضع رابط مباشر"
+                      maxSizeBytes={2.5 * 1024 * 1024}
+                      minWidth={300}
+                      minHeight={200}
+                      placeholder="https://images.unsplash.com/..."
+                    />
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {isMother && (
@@ -1280,43 +1279,75 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                                 accept="image/*"
                                 multiple
                                 className="hidden"
-                                onChange={(e) => {
-                                  const files = e.target.files;
-                                  if (!files || files.length === 0) return;
+                                onChange={async (e) => {
+                                  const selectedFiles = e.target.files;
+                                  if (!selectedFiles || selectedFiles.length === 0) return;
 
                                   const currentList = serviceForm.galleryImagesText
                                     ? serviceForm.galleryImagesText.split(',').map((u) => u.trim()).filter(Boolean)
                                     : [];
 
-                                  const newUrls: string[] = [];
-                                  let readCount = 0;
-
-                                  Array.from(files).forEach((file: File) => {
-                                    if (file.size > 10 * 1024 * 1024) {
-                                      alert(`حجم الصورة ${file.name} كبير جداً (أكثر من 10MB). يرجى اختيار صورة أصغر.`);
-                                      return;
-                                    }
-                                    const reader = new FileReader();
-                                    reader.onload = (event) => {
-                                      const res = event.target?.result as string;
-                                      if (res) {
-                                        compressImage(res, 800, 800, 0.65).then((compressed) => {
-                                          newUrls.push(compressed);
-                                          readCount++;
-                                          if (readCount === files.length) {
-                                            const combined = [...currentList, ...newUrls];
-                                            setServiceForm({
-                                              ...serviceForm,
-                                              galleryImagesText: combined.join(', ')
-                                            });
-                                          }
-                                        });
-                                      } else {
-                                        readCount++;
+                                  const uploadPromises = Array.from(selectedFiles).map((file: File) => {
+                                    return new Promise<string>((resolve) => {
+                                      if (file.size > 10 * 1024 * 1024) {
+                                        alert(`حجم الصورة ${file.name} كبير جداً (أكثر من 10MB).`);
+                                        resolve('');
+                                        return;
                                       }
-                                    };
-                                    reader.readAsDataURL(file);
+                                      const reader = new FileReader();
+                                      reader.onload = async (event) => {
+                                        const res = event.target?.result as string;
+                                        if (!res) {
+                                          resolve('');
+                                          return;
+                                        }
+                                        try {
+                                          const compressed = await compressImage(res, 800, 800, 0.65);
+                                          let finalUrl = compressed;
+                                          try {
+                                            const phpResp = await fetch('/php/upload.php', {
+                                              method: 'POST',
+                                              headers: { 'Content-Type': 'application/json' },
+                                              body: JSON.stringify({ imageBase64: compressed, fileName: file.name })
+                                            });
+                                            if (phpResp.ok) {
+                                              const ct = phpResp.headers.get('content-type');
+                                              if (ct && ct.includes('application/json')) {
+                                                const phpData = await phpResp.json();
+                                                if (phpData.url) finalUrl = phpData.url;
+                                              }
+                                            }
+                                          } catch (err) {
+                                            try {
+                                              const apiResp = await fetch('/api/upload', {
+                                                method: 'POST',
+                                                headers: { 'Content-Type': 'application/json' },
+                                                body: JSON.stringify({ imageBase64: compressed, fileName: file.name })
+                                              });
+                                              if (apiResp.ok) {
+                                                const apiData = await apiResp.json();
+                                                if (apiData.url) finalUrl = apiData.url;
+                                              }
+                                            } catch (e) {}
+                                          }
+                                          resolve(finalUrl);
+                                        } catch (err) {
+                                          resolve(res);
+                                        }
+                                      };
+                                      reader.onerror = () => resolve('');
+                                      reader.readAsDataURL(file);
+                                    });
                                   });
+
+                                  const uploadedUrls = (await Promise.all(uploadPromises)).filter(Boolean);
+                                  if (uploadedUrls.length > 0) {
+                                    const combined = [...currentList, ...uploadedUrls];
+                                    setServiceForm((prev) => ({
+                                      ...prev,
+                                      galleryImagesText: combined.join(', ')
+                                    }));
+                                  }
                                   e.target.value = '';
                                 }}
                               />
@@ -1455,21 +1486,45 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                         <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
                           <button
                             onClick={() => {
+                              const defaultMatch = SERVICE_CATEGORIES.find((c) => c.id === srv.id) || SERVICE_CATEGORIES.find((c) => c.title === srv.title);
+
+                              const fullText = srv.fullDesc || (srv as any).fullDescription || srv.detailedDesc || defaultMatch?.fullDesc || defaultMatch?.detailedDesc || srv.shortDesc || (srv as any).shortDescription || '';
+                              const shortText = srv.shortDesc || (srv as any).shortDescription || defaultMatch?.shortDesc || srv.title || '';
+                              const detailedText = srv.detailedDesc || fullText;
+                              const middleText = srv.middleText || defaultMatch?.middleText || 'كما أننا نشتري أثاث مكتبي مستعمل - مكيفات مستعملة - غرف نوم مستعملة - أثاث فندقي مستعمل - مجالس مستعملة - مطابخ مستعملة - أجهزة كهربائية مستعملة - سجاد تركي - ومعدات مطاعم مستعملة.';
+                              const concludingText = srv.concludingText || defaultMatch?.concludingText || 'تواصل معنا الآن عبر أرقام شراء الأثاث المستعمل بالمدينة المنورة واحصل على أفضل عرض سعر وتثمين عادل اليوم.';
+
+                              const featuresList = Array.isArray(srv.features) && srv.features.length > 0 
+                                ? srv.features 
+                                : (defaultMatch?.features || ['شراء فوري', 'دفع كاش', 'نقل مجاني']);
+
+                              const itemsList = Array.isArray(srv.itemsList) && srv.itemsList.length > 0 
+                                ? srv.itemsList 
+                                : (defaultMatch?.itemsList || ['معاينة وفك مجاني', 'دفع كاش فوري', 'نقل بدون رسوم']);
+
+                              const numberedPoints = Array.isArray(srv.numberedPoints) && srv.numberedPoints.length > 0 
+                                ? srv.numberedPoints 
+                                : (defaultMatch?.numberedPoints || []);
+
+                              const galleryText = Array.isArray(srv.galleryImages) && srv.galleryImages.length > 0 
+                                ? srv.galleryImages.join(', ') 
+                                : (defaultMatch?.galleryImages?.join(', ') || srv.imageUrl || '');
+
                               setEditingService(srv);
                               setServiceForm({
                                 id: srv.id,
                                 title: srv.title,
-                                icon: srv.icon || srv.iconName || 'Wind',
-                                shortDesc: srv.shortDesc || '',
-                                detailedDesc: srv.detailedDesc || '',
-                                fullDesc: srv.fullDesc || srv.detailedDesc || '',
-                                middleText: srv.middleText || '',
-                                concludingText: srv.concludingText || '',
-                                imageUrl: srv.imageUrl || '',
-                                featuresText: srv.features ? srv.features.join(', ') : '',
-                                itemsListText: srv.itemsList ? srv.itemsList.join(', ') : '',
-                                numberedPointsText: srv.numberedPoints ? srv.numberedPoints.join('\n') : '',
-                                galleryImagesText: srv.galleryImages ? srv.galleryImages.join(', ') : ''
+                                icon: srv.icon || srv.iconName || defaultMatch?.iconName || 'Wind',
+                                shortDesc: shortText,
+                                detailedDesc: detailedText,
+                                fullDesc: fullText,
+                                middleText: middleText,
+                                concludingText: concludingText,
+                                imageUrl: srv.imageUrl || defaultMatch?.imageUrl || '',
+                                featuresText: featuresList.join(', '),
+                                itemsListText: itemsList.join(', '),
+                                numberedPointsText: numberedPoints.join('\n'),
+                                galleryImagesText: galleryText
                               });
                               setShowAddService(false);
                             }}
@@ -1673,6 +1728,35 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                     </button>
                   </div>
 
+                  {editingFaqIndex !== null && (
+                    <form onSubmit={handleUpdateFAQ} className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-2xl space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-bold text-amber-950">Edit FAQ (تعديل السؤال والجواب)</h4>
+                        <button type="button" onClick={() => setEditingFaqIndex(null)} className="text-slate-400 hover:text-slate-600">
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <input
+                        type="text"
+                        required
+                        value={editingFaq.question}
+                        onChange={(e) => setEditingFaq({ ...editingFaq, question: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                      />
+                      <textarea
+                        required
+                        rows={3}
+                        value={editingFaq.answer}
+                        onChange={(e) => setEditingFaq({ ...editingFaq, answer: e.target.value })}
+                        className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold"
+                      />
+                      <div className="flex justify-end gap-2">
+                        <button type="button" onClick={() => setEditingFaqIndex(null)} className="px-3 py-1 text-xs font-bold text-slate-600">Cancel</button>
+                        <button type="submit" className="px-4 py-1.5 bg-amber-600 text-white text-xs font-bold rounded-lg">Update FAQ</button>
+                      </div>
+                    </form>
+                  )}
+
                   {showAddFaq && (
                     <form onSubmit={handleCreateFAQ} className="mb-6 p-4 bg-amber-50 border border-amber-200 rounded-2xl space-y-3">
                       <h4 className="text-sm font-bold text-amber-950">Add FAQ</h4>
@@ -1706,14 +1790,28 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                           <p className="text-xs font-bold text-slate-900">{faq.question}</p>
                           <p className="text-xs text-slate-600">{faq.answer}</p>
                         </div>
-                        <button
-                          onClick={() => {
-                            if (confirm('Delete this FAQ?')) deleteFAQ(index);
-                          }}
-                          className="p-1.5 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 cursor-pointer shrink-0"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="flex items-center gap-1 shrink-0">
+                          <button
+                            onClick={() => {
+                              setEditingFaqIndex(index);
+                              setEditingFaq(faq);
+                              setShowAddFaq(false);
+                            }}
+                            className="p-1.5 bg-amber-100 text-amber-900 rounded-lg hover:bg-amber-200 cursor-pointer"
+                            title="Edit FAQ"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            onClick={() => {
+                              if (confirm('Delete this FAQ?')) deleteFAQ(index);
+                            }}
+                            className="p-1.5 bg-red-100 text-red-700 rounded-lg hover:bg-red-200 cursor-pointer"
+                            title="Delete FAQ"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -1736,6 +1834,64 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                       <span>Create New Client Access</span>
                     </button>
                   </div>
+
+                  {editingClient && (
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (editingClient) {
+                          updateClient(editingClient);
+                          setEditingClient(null);
+                        }
+                      }}
+                      className="mb-6 p-4 bg-purple-50 border border-purple-200 rounded-2xl space-y-3"
+                    >
+                      <div className="flex items-center justify-between">
+                        <h4 className="text-sm font-bold text-purple-950">Edit Client Account Credentials</h4>
+                        <button type="button" onClick={() => setEditingClient(null)} className="text-slate-400 hover:text-slate-600">
+                          <X className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input
+                          type="text"
+                          required
+                          placeholder="Client Name"
+                          value={editingClient.clientName}
+                          onChange={(e) => setEditingClient({ ...editingClient, clientName: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                        />
+                        <input
+                          type="email"
+                          required
+                          placeholder="Client Login Email"
+                          value={editingClient.email}
+                          onChange={(e) => setEditingClient({ ...editingClient, email: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                        />
+                        <input
+                          type="text"
+                          required
+                          placeholder="Client Password"
+                          value={editingClient.password}
+                          onChange={(e) => setEditingClient({ ...editingClient, password: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                        />
+                        <input
+                          type="text"
+                          placeholder="Phone Number"
+                          value={editingClient.phone || ''}
+                          onChange={(e) => setEditingClient({ ...editingClient, phone: e.target.value })}
+                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                        />
+                      </div>
+
+                      <div className="flex justify-end gap-2 pt-2">
+                        <button type="button" onClick={() => setEditingClient(null)} className="px-3 py-1 text-xs font-bold text-slate-600">Cancel</button>
+                        <button type="submit" className="px-4 py-1.5 bg-purple-700 text-white text-xs font-bold rounded-lg shadow">Update Account</button>
+                      </div>
+                    </form>
+                  )}
 
                   {showAddClient && (
                     <form onSubmit={handleCreateClient} className="mb-6 p-4 bg-purple-50 border border-purple-200 rounded-2xl space-y-3">
@@ -1796,6 +1952,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({ isOpen, onClose }) => 
                         </div>
 
                         <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => {
+                              setEditingClient(client);
+                              setShowAddClient(false);
+                            }}
+                            className="p-1.5 bg-purple-100 text-purple-900 rounded-lg hover:bg-purple-200 cursor-pointer"
+                            title="Edit Client"
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+
                           <button
                             onClick={() => {
                               const newStatus = client.status === 'active' ? 'suspended' : 'active';

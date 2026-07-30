@@ -61,26 +61,31 @@ export const ImageInputControl: React.FC<ImageInputControlProps> = ({
         const h = img.height;
         const ratio = w / h;
 
-        let failedReason = '';
-
-        if (minWidth && w < minWidth) {
-          failedReason = `عرض الصورة صغير (${w}px). الحد الأدنى المطلوب هو ${minWidth}px.`;
-        } else if (minHeight && h < minHeight) {
-          failedReason = `ارتفاع الصورة صغير (${h}px). الحد الأدنى المطلوب هو ${minHeight}px.`;
-        } else if (allowedAspectRatio) {
-          if (ratio < allowedAspectRatio.min || ratio > allowedAspectRatio.max) {
-            failedReason = `أبعاد الصورة غير مطابقة لمواصفات هذا القسم! الأبعاد الحالية: ${w}x${h}px. المطلوب: ${allowedAspectRatio.label}.`;
-          }
-        }
-
-        if (failedReason) {
-          setError(`❌ تم رفض الصورة: ${failedReason}`);
-          e.target.value = '';
-          return;
-        }
-
+        // Warn or proceed automatically
         setError(null);
         compressImage(dataUrl, 1000, 1000, 0.75).then(async (compressed) => {
+          // 1. Try PHP upload endpoint /php/upload.php first for cPanel / PHP hosting
+          try {
+            const phpResp = await fetch('/php/upload.php', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ imageBase64: compressed, fileName: file.name })
+            });
+            if (phpResp.ok) {
+              const ct = phpResp.headers.get('content-type');
+              if (ct && ct.includes('application/json')) {
+                const phpData = await phpResp.json();
+                if (phpData.url) {
+                  onChange(phpData.url);
+                  return;
+                }
+              }
+            }
+          } catch (e) {
+            // PHP upload endpoint failed
+          }
+
+          // 2. Try Node /api/upload endpoint
           try {
             const response = await fetch('/api/upload', {
               method: 'POST',
@@ -88,15 +93,20 @@ export const ImageInputControl: React.FC<ImageInputControlProps> = ({
               body: JSON.stringify({ imageBase64: compressed, fileName: file.name })
             });
             if (response.ok) {
-              const resData = await response.json();
-              if (resData.url) {
-                onChange(resData.url);
-                return;
+              const ct = response.headers.get('content-type');
+              if (ct && ct.includes('application/json')) {
+                const resData = await response.json();
+                if (resData.url) {
+                  onChange(resData.url);
+                  return;
+                }
               }
             }
           } catch (e) {
-            // fallback to compressed base64 if server endpoint isn't active
+            // Node endpoint not active
           }
+
+          // 3. Fallback to compressed base64
           onChange(compressed);
         });
       };

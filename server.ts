@@ -111,14 +111,15 @@ app.post('/api/site-settings', async (req, res) => {
 
   if (isDbConnected) {
     try {
+      await pool.query('ALTER TABLE site_settings ADD COLUMN IF NOT EXISTS heroImageUrl LONGTEXT NULL').catch(() => {});
       await pool.query(
-        `INSERT INTO site_settings (id, companyName, phoneNumber, phoneInt, whatsappUrl, email, logoUrl, facebookUrl, youtubeUrl, xUrl, instagramUrl, instagramHandle, instagramFollowers, instagramPostsCount, developerCredit, isMaintenanceMode, maintenanceMessage)
-         VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        `INSERT INTO site_settings (id, companyName, phoneNumber, phoneInt, whatsappUrl, email, logoUrl, heroImageUrl, facebookUrl, youtubeUrl, xUrl, instagramUrl, instagramHandle, instagramFollowers, instagramPostsCount, developerCredit, isMaintenanceMode, maintenanceMessage)
+         VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
          ON DUPLICATE KEY UPDATE
-         companyName=?, phoneNumber=?, phoneInt=?, whatsappUrl=?, email=?, logoUrl=?, facebookUrl=?, youtubeUrl=?, xUrl=?, instagramUrl=?, instagramHandle=?, instagramFollowers=?, instagramPostsCount=?, developerCredit=?, isMaintenanceMode=?, maintenanceMessage=?`,
+         companyName=?, phoneNumber=?, phoneInt=?, whatsappUrl=?, email=?, logoUrl=?, heroImageUrl=?, facebookUrl=?, youtubeUrl=?, xUrl=?, instagramUrl=?, instagramHandle=?, instagramFollowers=?, instagramPostsCount=?, developerCredit=?, isMaintenanceMode=?, maintenanceMessage=?`,
         [
-          settings.companyName, settings.phoneNumber, settings.phoneInt, settings.whatsappUrl, settings.email, settings.logoUrl || '', settings.facebookUrl || '', settings.youtubeUrl || '', settings.xUrl || '', settings.instagramUrl || '', settings.instagramHandle || '', settings.instagramFollowers || '', settings.instagramPostsCount || '', settings.developerCredit || '', settings.isMaintenanceMode ? 1 : 0, settings.maintenanceMessage || '',
-          settings.companyName, settings.phoneNumber, settings.phoneInt, settings.whatsappUrl, settings.email, settings.logoUrl || '', settings.facebookUrl || '', settings.youtubeUrl || '', settings.xUrl || '', settings.instagramUrl || '', settings.instagramHandle || '', settings.instagramFollowers || '', settings.instagramPostsCount || '', settings.developerCredit || '', settings.isMaintenanceMode ? 1 : 0, settings.maintenanceMessage || ''
+          settings.companyName, settings.phoneNumber, settings.phoneInt, settings.whatsappUrl, settings.email, settings.logoUrl || '', settings.heroImageUrl || '', settings.facebookUrl || '', settings.youtubeUrl || '', settings.xUrl || '', settings.instagramUrl || '', settings.instagramHandle || '', settings.instagramFollowers || '', settings.instagramPostsCount || '', settings.developerCredit || '', settings.isMaintenanceMode ? 1 : 0, settings.maintenanceMessage || '',
+          settings.companyName, settings.phoneNumber, settings.phoneInt, settings.whatsappUrl, settings.email, settings.logoUrl || '', settings.heroImageUrl || '', settings.facebookUrl || '', settings.youtubeUrl || '', settings.xUrl || '', settings.instagramUrl || '', settings.instagramHandle || '', settings.instagramFollowers || '', settings.instagramPostsCount || '', settings.developerCredit || '', settings.isMaintenanceMode ? 1 : 0, settings.maintenanceMessage || ''
         ]
       );
     } catch (err) {
@@ -132,6 +133,143 @@ app.post('/api/site-settings', async (req, res) => {
   saveFallbackData(fallback);
 
   res.json({ success: true, message: 'Site settings saved successfully' });
+});
+
+// Save services API
+app.post('/api/save-services', async (req, res) => {
+  const items = req.body;
+  const isDbConnected = await testDbConnection();
+
+  if (isDbConnected && Array.isArray(items)) {
+    try {
+      await pool.query('ALTER TABLE services ADD COLUMN IF NOT EXISTS extraData LONGTEXT NULL').catch(() => {});
+      await pool.query('TRUNCATE TABLE services');
+      for (const item of items) {
+        const extraData = JSON.stringify({
+          shortDesc: item.shortDesc || item.shortDescription || '',
+          fullDesc: item.fullDesc || item.fullDescription || '',
+          detailedDesc: item.detailedDesc || '',
+          middleText: item.middleText || '',
+          concludingText: item.concludingText || '',
+          features: item.features || [],
+          itemsList: item.itemsList || [],
+          numberedPoints: item.numberedPoints || [],
+          galleryImages: item.galleryImages || []
+        });
+        await pool.query(
+          'INSERT INTO services (id, title, shortDescription, iconName, fullDescription, imageUrl, extraData) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          [item.id, item.title, item.shortDesc || item.shortDescription || '', item.iconName || item.icon || 'Wind', item.fullDesc || item.fullDescription || '', item.imageUrl || '', extraData]
+        );
+      }
+    } catch (err) {
+      console.error('MySQL services save error:', err);
+    }
+  }
+
+  const fallback = loadFallbackData() || {};
+  fallback.services = items;
+  saveFallbackData(fallback);
+  res.json({ success: true, message: 'Services saved successfully' });
+});
+
+// Save FAQs API
+app.post('/api/save-faqs', async (req, res) => {
+  const items = req.body;
+  const isDbConnected = await testDbConnection();
+
+  if (isDbConnected && Array.isArray(items)) {
+    try {
+      await pool.query('TRUNCATE TABLE faqs');
+      for (const item of items) {
+        await pool.query(
+          'INSERT INTO faqs (id, question, answer) VALUES (?, ?, ?)',
+          [item.id, item.question, item.answer]
+        );
+      }
+    } catch (err) {
+      console.error('MySQL FAQs save error:', err);
+    }
+  }
+
+  const fallback = loadFallbackData() || {};
+  fallback.faqs = items;
+  saveFallbackData(fallback);
+  res.json({ success: true, message: 'FAQs saved successfully' });
+});
+
+// Save Testimonials API
+app.post('/api/save-testimonials', async (req, res) => {
+  const items = req.body;
+  const isDbConnected = await testDbConnection();
+
+  if (isDbConnected && Array.isArray(items)) {
+    try {
+      await pool.query('TRUNCATE TABLE testimonials');
+      for (const item of items) {
+        await pool.query(
+          'INSERT INTO testimonials (id, name, location, text, rating, date) VALUES (?, ?, ?, ?, ?, ?)',
+          [item.id, item.name, item.location, item.text, item.rating || 5, item.date || '']
+        );
+      }
+    } catch (err) {
+      console.error('MySQL Testimonials save error:', err);
+    }
+  }
+
+  const fallback = loadFallbackData() || {};
+  fallback.testimonials = items;
+  saveFallbackData(fallback);
+  res.json({ success: true, message: 'Testimonials saved successfully' });
+});
+
+// Save Instagram Posts API
+app.post('/api/save-instagram', async (req, res) => {
+  const items = req.body;
+  const isDbConnected = await testDbConnection();
+
+  if (isDbConnected && Array.isArray(items)) {
+    try {
+      await pool.query('TRUNCATE TABLE instagram_posts');
+      for (const item of items) {
+        await pool.query(
+          'INSERT INTO instagram_posts (id, title, imageUrl, likes, comments, postUrl) VALUES (?, ?, ?, ?, ?, ?)',
+          [item.id, item.title, item.imageUrl, String(item.likes || '0'), String(item.comments || '0'), item.postUrl || '']
+        );
+      }
+    } catch (err) {
+      console.error('MySQL Instagram save error:', err);
+    }
+  }
+
+  const fallback = loadFallbackData() || {};
+  fallback.instagramPosts = items;
+  saveFallbackData(fallback);
+  res.json({ success: true, message: 'Instagram posts saved successfully' });
+});
+
+// Save Clients API
+app.post('/api/save-clients', async (req, res) => {
+  const items = req.body;
+  const isDbConnected = await testDbConnection();
+
+  if (isDbConnected && Array.isArray(items)) {
+    try {
+      await pool.query('TRUNCATE TABLE clients');
+      for (const item of items) {
+        await pool.query(
+          'INSERT INTO clients (id, clientName, email, password, phone, status, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?)',
+          [item.id, item.clientName, item.email, item.password, item.phone || '', item.status || 'active', item.createdAt || '']
+        );
+      }
+    } catch (err) {
+      console.error('MySQL Clients save error:', err);
+    }
+  }
+
+  const fallback = loadFallbackData() || {};
+  fallback.clients = items;
+  saveFallbackData(fallback);
+  res.json({ success: true, message: 'Clients saved successfully' });
 });
 
 async function startServer() {

@@ -1,9 +1,6 @@
 -- MySQL Database Schema for Madinah Used Furniture Website
 -- Import this SQL file directly into phpMyAdmin or MySQL Workbench
 
--- CREATE DATABASE IF NOT EXISTS `madinahusedfurniture_db` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
--- USE `madinahusedfurniture_db`;
-
 -- 1. Site Settings Table
 CREATE TABLE IF NOT EXISTS `site_settings` (
   `id` INT PRIMARY KEY AUTO_INCREMENT,
@@ -12,7 +9,7 @@ CREATE TABLE IF NOT EXISTS `site_settings` (
   `phoneInt` VARCHAR(50) NOT NULL,
   `whatsappUrl` TEXT NOT NULL,
   `email` VARCHAR(255) NOT NULL,
-  `logoUrl` TEXT,
+  `logoUrl` LONGTEXT,
   `facebookUrl` TEXT,
   `youtubeUrl` TEXT,
   `xUrl` TEXT,
@@ -38,7 +35,7 @@ CREATE TABLE IF NOT EXISTS `services` (
   `shortDescription` TEXT NOT NULL,
   `iconName` VARCHAR(100) NOT NULL,
   `fullDescription` LONGTEXT,
-  `imageUrl` TEXT,
+  `imageUrl` LONGTEXT,
   `createdAt` TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -46,7 +43,7 @@ CREATE TABLE IF NOT EXISTS `services` (
 CREATE TABLE IF NOT EXISTS `instagram_posts` (
   `id` BIGINT PRIMARY KEY,
   `title` VARCHAR(255) NOT NULL,
-  `imageUrl` TEXT NOT NULL,
+  `imageUrl` LONGTEXT NOT NULL,
   `likes` VARCHAR(50) DEFAULT '0',
   `comments` VARCHAR(50) DEFAULT '0',
   `postUrl` TEXT,
@@ -88,3 +85,8 @@ CREATE TABLE IF NOT EXISTS `clients` (
 INSERT INTO `clients` (`id`, `clientName`, `email`, `password`, `phone`, `status`, `createdAt`)
 VALUES ('client-1', 'محلات المدينة للأثاث المستعمل', 'client@madinahusedfurniture.com', 'client123', '0531218591', 'active', '2026-01-15')
 ON DUPLICATE KEY UPDATE `id`=`id`;
+
+-- Auto-Upgrade existing table column sizes if already imported before
+ALTER TABLE `services` MODIFY COLUMN `imageUrl` LONGTEXT;
+ALTER TABLE `site_settings` MODIFY COLUMN `logoUrl` LONGTEXT;
+ALTER TABLE `instagram_posts` MODIFY COLUMN `imageUrl` LONGTEXT;

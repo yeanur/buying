@@ -72,6 +72,7 @@ export interface SiteSettings {
   whatsappUrl: string;
   email?: string;
   logoUrl?: string;
+  heroImageUrl?: string;
   facebookUrl?: string;
   youtubeUrl?: string;
   xUrl?: string;

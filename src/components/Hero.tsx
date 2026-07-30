@@ -100,7 +100,7 @@ export const Hero: React.FC<HeroProps> = () => {
           <div className="lg:col-span-5 relative">
             <div className="relative rounded-3xl overflow-hidden shadow-2xl border-4 border-white bg-white group">
               <img
-                src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=82&fm=webp"
+                src={siteSettings.heroImageUrl || "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=82&fm=webp"}
                 alt="Buying Used Furniture in Medina"
                 className="w-full h-96 object-cover group-hover:scale-105 transition-transform duration-700"
                 referrerPolicy="no-referrer"

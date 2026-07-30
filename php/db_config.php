@@ -1,11 +1,10 @@
 <?php
 // MySQL Database Configuration for PHP Hosting
-// Replace these values with your cPanel MySQL Database credentials
 
 $db_host = "localhost";
-$db_user = "your_cpanel_db_user";
-$db_pass = "your_cpanel_db_password";
-$db_name = "your_cpanel_db_name";
+$db_user = "madinahu_kaysaruser"; // Ensure this matches your cPanel MySQL Username (e.g. madinahu_kaysaruser)
+$db_pass = "kaysar3131@#";
+$db_name = "madinahu_kaysar";     // Exact cPanel Database Name from phpMyAdmin
 
 $conn = new mysqli($db_host, $db_user, $db_pass, $db_name);
 
